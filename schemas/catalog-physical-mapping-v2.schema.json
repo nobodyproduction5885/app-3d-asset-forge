@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/catalog-physical-mapping-v2.schema.json",
+  "title": "Immutable Catalog Mapping Proposal v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "canonicalHash", "snapshotId", "recordIds", "facetIds", "relationship", "proposedFamilySlug", "parentFamilySlug", "variantKey", "componentKey", "projectBindings", "flags", "confidence", "selectedTemplateId", "capabilityId", "supersedesMappingId"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "id": { "$ref": "#/$defs/sha256" },
+    "canonicalHash": { "$ref": "#/$defs/sha256" },
+    "snapshotId": { "$ref": "#/$defs/sha256" },
+    "recordIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sha256" } },
+    "facetIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sha256" } },
+    "relationship": { "enum": ["canonical-family", "child-family", "structural-direction", "construction-material-variant", "condition-damage-state", "assembly-component", "project-only-alias-binding", "no-physical-asset", "unresolved"] },
+    "proposedFamilySlug": { "type": ["string", "null"], "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "parentFamilySlug": { "type": ["string", "null"], "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "variantKey": { "type": ["string", "null"], "maxLength": 128 },
+    "componentKey": { "type": ["string", "null"], "maxLength": 128 },
+    "projectBindings": { "type": "array", "maxItems": 64, "items": { "type": "object", "additionalProperties": false, "required": ["key", "value"], "properties": { "key": { "type": "string", "minLength": 1, "maxLength": 128 }, "value": { "type": "string", "maxLength": 16384 } } } },
+    "flags": { "type": "array", "uniqueItems": true, "maxItems": 64, "items": { "type": "string", "minLength": 1, "maxLength": 128 } },
+    "confidence": { "enum": ["high", "medium", "low"] },
+    "selectedTemplateId": { "type": ["string", "null"], "maxLength": 128 },
+    "capabilityId": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+    "supersedesMappingId": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

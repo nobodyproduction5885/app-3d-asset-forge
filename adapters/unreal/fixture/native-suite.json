@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.2.0",
+  "runId": "native-drift-v1-2-final",
+  "scenarios": [
+    "missing-imported-source-folder",
+    "changed-source-identity",
+    "changed-source-mesh-same-triangles",
+    "changed-material-parent",
+    "missing-texture",
+    "changed-texture",
+    "wrong-texture-srgb",
+    "wrong-normal-compression",
+    "wrong-normal-green-channel",
+    "missing-socket",
+    "extra-socket",
+    "socket-rotation-drift",
+    "socket-scale-drift",
+    "collision-position-drift",
+    "collision-rotation-drift",
+    "collision-dimension-drift",
+    "actor-transform-drift",
+    "actor-level-drift",
+    "broken-attachment-hierarchy",
+    "extra-managed-actor",
+    "missing-assembly-root",
+    "wrong-child-mesh"
+  ]
+}

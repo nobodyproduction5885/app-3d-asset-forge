@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+SOURCE_MANIFEST.json text eol=lf
+
+# Reconstruction draft fixture payloads are verified by exact byte length and SHA-256.
+# Windows checkout must not replace the committed LF terminator with CRLF.
+docs/design/reconstruction-contract-draft/examples/source.txt text eol=lf
+docs/design/reconstruction-contract-draft/examples/recipe.json text eol=lf

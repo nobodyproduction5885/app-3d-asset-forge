@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "family": {
+    "familyId": "fam_example_wall",
+    "familySlug": "structure-wall-modular",
+    "displayName": "Modular Wall",
+    "summary": "A grid-aligned defensive wall family with stable side and support sockets.",
+    "classification": { "kind": "modular-structure", "form": "modular-kit", "archetype": "wall", "capabilities": ["building", "defense", "snapping"] },
+    "familyDna": {
+      "parts": ["posts", "infill", "bracing", "trim"],
+      "requiredSockets": ["snap-left", "snap-right", "support-bottom", "support-top"],
+      "materialSlots": ["structure", "infill", "trim"],
+      "silhouetteRules": ["flush side seams", "stable support base", "readable defensive height"],
+      "lockedProperties": ["unit-scale", "pivot-policy", "lod-policy", "preview-camera", "grid-size", "socket-layout", "width", "height"],
+      "mutationBudget": 0.2
+    },
+    "variantAxes": [
+      { "key": "construction", "label": "Construction", "values": ["rough-wood", "stone", "reinforced-wood"], "selectedValues": ["rough-wood", "stone", "reinforced-wood"], "required": true },
+      { "key": "condition", "label": "Condition", "values": ["new", "used", "weathered"], "selectedValues": ["new"], "required": false }
+    ]
+  },
+  "styleProfile": { "name": "grounded-fantasy", "realism": 0.86, "ornamentation": 0.18, "wear": 0.35, "asymmetry": 0.08, "groundedConstruction": 0.94, "notes": ["Preserve snap seams and footprint."] },
+  "generation": { "directionCandidateCount": 4, "representativeVariants": ["rough-wood-new", "stone-new", "reinforced-wood-new"], "seedPolicy": "fixed-per-candidate", "baseSeed": 9283411 },
+  "targets": [{ "profile": "unity-hdrp-realtime", "quality": "game-ready", "enabled": true }],
+  "validationProfile": "modular-structure-v1",
+  "projectBindings": [],
+  "createdAt": "2026-08-29T00:00:00.000Z",
+  "updatedAt": "2026-08-29T00:00:00.000Z"
+}

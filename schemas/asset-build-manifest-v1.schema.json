@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.local/app-3d-asset-forge/schemas/asset-build-manifest-v1.schema.json",
+  "title": "AssetBuildManifest v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "buildId",
+    "familyId",
+    "familySlug",
+    "candidateId",
+    "recipeChecksum",
+    "targetProfile",
+    "quality",
+    "variants",
+    "variantValidation",
+    "provenanceStatus",
+    "approvalStatus",
+    "generatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "buildId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "familyId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "familySlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "candidateId": {
+      "type": "string",
+      "minLength": 3
+    },
+    "recipeChecksum": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "targetProfile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality": {
+      "enum": [
+        "concept-direction",
+        "draft",
+        "prototype-ready",
+        "game-ready",
+        "project-ready",
+        "production-candidate",
+        "hero-candidate"
+      ]
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "variantKey",
+          "fileName",
+          "checksum",
+          "metrics",
+          "format"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "variantKey": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+          },
+          "fileName": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*__[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\\.glb$"
+          },
+          "checksum": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "format": {
+            "const": "glb"
+          },
+          "metrics": {
+            "$ref": "#/$defs/metrics"
+          }
+        }
+      }
+    },
+    "variantValidation": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variantKey", "status", "passed", "warnings", "errors"],
+        "properties": {
+          "variantKey": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+          },
+          "status": {
+            "enum": ["passed", "warning", "blocked"]
+          },
+          "passed": { "type": "integer", "minimum": 0 },
+          "warnings": { "type": "integer", "minimum": 0 },
+          "errors": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "provenanceStatus": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "approvalStatus": {
+      "enum": ["blocked", "eligible-for-review"]
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meshCount",
+        "vertexCount",
+        "triangleCount",
+        "materialCount",
+        "socketCount",
+        "colliderCount",
+        "socketNames",
+        "colliderNames",
+        "nonFinitePositions",
+        "degenerateTriangles",
+        "uvCoverage",
+        "normalCoverage",
+        "bounds"
+      ],
+      "properties": {
+        "meshCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vertexCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "triangleCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "materialCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "socketCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bounds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height",
+            "depth"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "depth": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "colliderCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "socketNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "colliderNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "nonFinitePositions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "degenerateTriangles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uvCoverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "normalCoverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/collection-engine-snapshot-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "engine",
+    "collectionId",
+    "dirty",
+    "members",
+    "occupiedSlots"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "engine": {
+      "enum": [
+        "unreal-5.3",
+        "unity-6000.5-hdrp"
+      ]
+    },
+    "collectionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "dirty": {
+      "type": "boolean"
+    },
+    "members": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "memberId",
+          "familyId",
+          "packageSha256",
+          "slotId",
+          "managedState",
+          "managedFingerprint"
+        ],
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "familyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "packageSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "slotId": {
+            "type": "string",
+            "pattern": "^afc_[0-9a-f]{32}$"
+          },
+          "managedState": {
+            "enum": [
+              "verified",
+              "conflict"
+            ]
+          },
+          "managedFingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "occupiedSlots": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 128
+      }
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/collection-source-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "id",
+    "slug",
+    "name",
+    "description",
+    "members",
+    "presentation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "kind": {
+      "const": "asset-forge-collection-source"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "members": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "familyId",
+          "candidateId",
+          "selections",
+          "targetProfile",
+          "quality",
+          "buildability",
+          "presentation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "familyId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "candidateId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+          },
+          "selections": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "construction",
+                    "condition",
+                    "assetState"
+                  ],
+                  "properties": {
+                    "construction": {
+                      "enum": [
+                        "bound-stone",
+                        "forged-iron",
+                        "forged-steel"
+                      ]
+                    },
+                    "condition": {
+                      "enum": [
+                        "new",
+                        "used",
+                        "weathered"
+                      ]
+                    },
+                    "assetState": {
+                      "const": "complete"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "configuration",
+                    "assetState"
+                  ],
+                  "properties": {
+                    "configuration": {
+                      "enum": [
+                        "modular-foundation",
+                        "straight",
+                        "supported-wall",
+                        "corner-assembly",
+                        "signal-beacon"
+                      ]
+                    },
+                    "assetState": {
+                      "enum": [
+                        "complete",
+                        "construction-frame",
+                        "damaged"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "targetProfile": {
+            "enum": [
+              "unreal-realtime",
+              "unity-hdrp-realtime",
+              "engine-neutral-glb",
+              "cinematic-usd"
+            ]
+          },
+          "quality": {
+            "enum": [
+              "concept-direction",
+              "draft",
+              "prototype-ready",
+              "game-ready",
+              "project-ready",
+              "production-candidate",
+              "hero-candidate"
+            ]
+          },
+          "buildability": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "reason"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "ready",
+                  "blocked",
+                  "missing-selection",
+                  "unsupported"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            }
+          },
+          "presentation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "positionMeters",
+              "yawDegrees"
+            ],
+            "properties": {
+              "positionMeters": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                }
+              },
+              "yawDegrees": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              }
+            }
+          }
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "units",
+        "style",
+        "layoutAffectsBuildIdentity"
+      ],
+      "properties": {
+        "units": {
+          "const": "meters"
+        },
+        "style": {
+          "const": "neutral-studio"
+        },
+        "layoutAffectsBuildIdentity": {
+          "const": false
+        }
+      }
+    }
+  }
+}

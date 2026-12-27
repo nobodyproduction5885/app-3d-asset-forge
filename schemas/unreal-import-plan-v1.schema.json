@@ -1,0 +1,627 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/unreal-import-plan-v1.schema.json",
+  "title": "Asset Forge Unreal import plan v1.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "adapterVersion", "engineProfile", "source", "integrity", "destinationRoot", "managedActorPrefix", "conflictPolicy", "allowedConflictPolicies", "requiredCapabilities", "coordinateSystem", "packageEntries", "materials", "assets", "execution"],
+  "properties": {
+    "schemaVersion": { "const": "1.2.0" },
+    "adapterVersion": { "const": "1.2.0" },
+    "engineProfile": { "const": "5.3" },
+    "source": { "$ref": "#/$defs/source" },
+    "integrity": { "$ref": "#/$defs/integrity" },
+    "destinationRoot": { "$ref": "#/$defs/destinationRoot" },
+    "managedActorPrefix": { "type": "string", "pattern": "^AF_[A-Za-z][A-Za-z0-9_]*_[A-Za-z][A-Za-z0-9_]*_$" },
+    "conflictPolicy": { "enum": ["fail", "verified-reuse", "deterministic-replacement"] },
+    "allowedConflictPolicies": {
+      "type": "array",
+      "prefixItems": [{ "const": "fail" }, { "const": "verified-reuse" }, { "const": "deterministic-replacement" }],
+      "minItems": 3,
+      "maxItems": 3,
+      "items": false
+    },
+    "requiredCapabilities": {
+      "type": "array",
+      "prefixItems": [
+        { "const": "editor-actor-subsystem" },
+        { "const": "editor-asset-library" },
+        { "const": "gltf-interchange" },
+        { "const": "level-editor-subsystem" },
+        { "const": "python-script-plugin" },
+        { "const": "static-mesh-editor-subsystem" }
+      ],
+      "minItems": 6,
+      "maxItems": 6,
+      "items": false
+    },
+    "coordinateSystem": { "$ref": "#/$defs/coordinateSystem" },
+    "packageEntries": { "type": "array", "minItems": 8, "items": { "$ref": "#/$defs/packageEntry" } },
+    "materials": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/material" } },
+    "assets": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/asset" } },
+    "execution": { "$ref": "#/$defs/execution" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "nonEmpty": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "unrealName": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+    "importedAssetName": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+    "unrealPath": { "type": "string", "pattern": "^/Game/AssetForgeImports/[A-Za-z0-9_/]+$" },
+    "destinationRoot": { "type": "string", "pattern": "^/Game/AssetForgeImports/[A-Za-z][A-Za-z0-9_]*/[A-Za-z][A-Za-z0-9_]*$" },
+    "packagePath": { "type": "string", "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$" },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }
+    },
+    "quaternion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z", "w"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" }, "w": { "type": "number" } }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locationCm", "rotation", "scale"],
+      "properties": {
+        "locationCm": { "$ref": "#/$defs/vector" },
+        "rotation": { "$ref": "#/$defs/quaternion" },
+        "scale": { "$ref": "#/$defs/vector" }
+      }
+    },
+    "sourceTransformSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "rotation", "scale"],
+      "properties": {
+        "position": { "$ref": "#/$defs/vector" },
+        "rotation": { "$ref": "#/$defs/quaternion" },
+        "scale": { "$ref": "#/$defs/vector" }
+      }
+    },
+    "matrix16": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" },
+        { "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" },
+        { "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" },
+        { "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" }
+      ],
+      "minItems": 16,
+      "maxItems": 16,
+      "items": false
+    },
+    "matrix9": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number" }, { "type": "number" }, { "type": "number" },
+        { "type": "number" }, { "type": "number" }, { "type": "number" },
+        { "type": "number" }, { "type": "number" }, { "type": "number" }
+      ],
+      "minItems": 9,
+      "maxItems": 9,
+      "items": false
+    },
+    "sourceNodeTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["form", "matrix", "transform"],
+      "properties": {
+        "form": { "enum": ["matrix", "trs"] },
+        "matrix": { "$ref": "#/$defs/matrix16" },
+        "transform": { "$ref": "#/$defs/sourceTransformSnapshot" }
+      }
+    },
+    "sourceWorldTransform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matrix", "transform"],
+      "properties": {
+        "matrix": { "$ref": "#/$defs/matrix16" },
+        "transform": { "$ref": "#/$defs/sourceTransformSnapshot" }
+      }
+    },
+    "sourceBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum", "maximum"],
+      "properties": {
+        "minimum": { "$ref": "#/$defs/vector" },
+        "maximum": { "$ref": "#/$defs/vector" }
+      }
+    },
+    "unrealBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimumCm", "maximumCm"],
+      "properties": {
+        "minimumCm": { "$ref": "#/$defs/vector" },
+        "maximumCm": { "$ref": "#/$defs/vector" }
+      }
+    },
+    "sourceMaterialBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materialName", "materialRecipeId"],
+      "properties": {
+        "materialName": { "$ref": "#/$defs/nonEmpty" },
+        "materialRecipeId": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "selection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["construction", "condition", "assetState"],
+          "properties": {
+            "construction": { "enum": ["bound-stone", "forged-iron", "forged-steel"] },
+            "condition": { "enum": ["new", "used", "weathered"] },
+            "assetState": { "const": "complete" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["configuration", "assetState"],
+          "properties": {
+            "configuration": { "enum": ["modular-foundation", "straight", "supported-wall", "corner-assembly", "signal-beacon"] },
+            "assetState": { "enum": ["complete", "construction-frame", "damaged"] }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifestVersion", "manifestContractVersion", "manifestPath", "manifestChecksum", "recipePath", "recipeFileChecksum", "recipeChecksum", "familyId", "familySlug", "candidateId", "candidateSeed", "buildId", "targetProfile", "technicalEligibility", "approvalStatus", "packageDisposition", "visualEvidenceProvider", "familyBoardProviderClassification", "familyBoardProvider", "renderRuntime"],
+      "properties": {
+        "manifestVersion": { "const": "3.0" },
+        "manifestContractVersion": { "const": "3.0.0" },
+        "manifestPath": { "const": "manifest.json" },
+        "manifestChecksum": { "$ref": "#/$defs/sha256" },
+        "recipePath": { "const": "recipe.json" },
+        "recipeFileChecksum": { "$ref": "#/$defs/sha256" },
+        "recipeChecksum": { "$ref": "#/$defs/sha256" },
+        "familyId": { "$ref": "#/$defs/nonEmpty" },
+        "familySlug": { "$ref": "#/$defs/slug" },
+        "candidateId": { "$ref": "#/$defs/nonEmpty" },
+        "candidateSeed": { "type": "integer" },
+        "buildId": { "type": "string", "pattern": "^build_[a-f0-9]{20}$" },
+        "targetProfile": { "enum": ["unreal-realtime", "engine-neutral-glb"] },
+        "technicalEligibility": { "const": "passed" },
+        "approvalStatus": { "const": "eligible-for-review" },
+        "packageDisposition": { "const": "ordinary-review" },
+        "visualEvidenceProvider": { "const": "asset-forge-browser-evidence" },
+        "familyBoardProviderClassification": { "const": "production-webgl" },
+        "familyBoardProvider": { "const": "browser-family-board-webgl" },
+        "renderRuntime": { "type": "string", "minLength": 1, "pattern": "(Chrome|Chromium|Edg|WebView|Tauri)" }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "planChecksum", "checksumScope"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "planChecksum": { "$ref": "#/$defs/sha256" },
+        "checksumScope": { "const": "stable-json-with-empty-plan-checksum" }
+      }
+    },
+    "rootSemanticCorrection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matrixLayout", "matrix", "rotation", "checksum"],
+      "properties": {
+        "matrixLayout": { "const": "row-major" },
+        "matrix": { "const": [0, 1, 0, -1, 0, 0, 0, 0, 1] },
+        "rotation": { "const": { "x": 0, "y": 0, "z": -0.707107, "w": 0.707107 } },
+        "checksum": { "const": "439401e9cb1723f2d73636b524397ad305d68ff0ffb0bf957c20966023e3fd36" }
+      }
+    },
+    "coordinateSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "importedMeshLocal", "semanticTarget", "importedMeshToSemanticRootCorrection", "netSourceToTarget", "metersToCentimeters"],
+      "properties": {
+        "source": {
+          "type": "object", "additionalProperties": false,
+          "required": ["units", "handedness", "upAxis", "forwardAxis", "leftAxis"],
+          "properties": { "units": { "const": "meters" }, "handedness": { "const": "right-handed" }, "upAxis": { "const": "+Y" }, "forwardAxis": { "const": "+Z" }, "leftAxis": { "const": "+X" } }
+        },
+        "importedMeshLocal": {
+          "type": "object", "additionalProperties": false,
+          "required": ["units", "handedness", "upAxis", "forwardAxis", "leftAxis", "matrixLayout", "basisMatrix", "mapping", "evidenceDisposition"],
+          "properties": {
+            "units": { "const": "centimeters" }, "handedness": { "const": "left-handed" }, "upAxis": { "const": "+Z" }, "forwardAxis": { "const": "+Y" }, "leftAxis": { "const": "+X" },
+            "matrixLayout": { "const": "row-major" }, "basisMatrix": { "const": [1, 0, 0, 0, 0, 1, 0, 1, 0] }, "mapping": { "const": "(x,y,z)->(x,z,y)" }, "evidenceDisposition": { "const": "unreal-5.3-interchange-baked-probe" }
+          }
+        },
+        "semanticTarget": {
+          "type": "object", "additionalProperties": false,
+          "required": ["units", "handedness", "upAxis", "forwardAxis", "rightAxis", "leftAxis"],
+          "properties": { "units": { "const": "centimeters" }, "handedness": { "const": "left-handed" }, "upAxis": { "const": "+Z" }, "forwardAxis": { "const": "+X" }, "rightAxis": { "const": "+Y" }, "leftAxis": { "const": "-Y" } }
+        },
+        "importedMeshToSemanticRootCorrection": { "$ref": "#/$defs/rootSemanticCorrection" },
+        "netSourceToTarget": {
+          "type": "object", "additionalProperties": false,
+          "required": ["matrixLayout", "basisMatrix", "mapping", "checksum"],
+          "properties": {
+            "matrixLayout": { "const": "row-major" }, "basisMatrix": { "const": [0, 0, 1, -1, 0, 0, 0, 1, 0] }, "mapping": { "const": "(x,y,z)->(z,-x,y)" }, "checksum": { "const": "ab910959066e351504cb10759421dae710d6b8032699b27319ce2d958b19b22a" }
+          }
+        },
+        "metersToCentimeters": { "const": 100 }
+      }
+    },
+    "packageEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "checksum", "role"],
+      "properties": {
+        "path": { "$ref": "#/$defs/packagePath" },
+        "checksum": { "$ref": "#/$defs/sha256" },
+        "role": { "enum": ["manifest", "recipe", "contract-schema", "texture", "lod-source"] }
+      }
+    },
+    "packedChannels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["red", "green", "blue"],
+      "properties": { "red": { "const": "unused" }, "green": { "const": "roughness" }, "blue": { "const": "metallic" } }
+    },
+    "textureChannel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materialInstanceId", "canonicalChannel", "nativeChannel", "nativeRequired", "channelDisposition", "packagePath", "checksum", "sourceImportDestination", "importedAssetNameCandidates", "nativeDestination", "expectedTextureSetId", "width", "height", "bitDepth", "srgb", "compression", "samplerType", "greenChannel", "sourceMaterialProperty"],
+      "properties": {
+        "materialInstanceId": { "$ref": "#/$defs/nonEmpty" },
+        "canonicalChannel": { "enum": ["base-color", "normal", "roughness", "metallic", "ambient-occlusion", "metallic-roughness", "emissive"] },
+        "nativeChannel": { "enum": ["base-color", "normal", "roughness", "metallic", "ambient-occlusion", "metallic-roughness", "emissive"] },
+        "nativeRequired": { "type": "boolean" },
+        "channelDisposition": { "enum": ["canonical-package-only", "native-import-required"] },
+        "packagePath": { "$ref": "#/$defs/packagePath" },
+        "checksum": { "$ref": "#/$defs/sha256" },
+        "sourceImportDestination": { "$ref": "#/$defs/unrealPath" },
+        "importedAssetNameCandidates": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/importedAssetName" } },
+        "nativeDestination": { "anyOf": [{ "$ref": "#/$defs/unrealPath" }, { "type": "null" }] },
+        "expectedTextureSetId": { "$ref": "#/$defs/nonEmpty" },
+        "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "bitDepth": { "const": 8 },
+        "srgb": { "type": "boolean" },
+        "compression": { "enum": ["default", "normal-map", "masks"] },
+        "samplerType": { "enum": ["color", "normal", "masks"] },
+        "greenChannel": { "enum": ["unchanged", "flip-for-directx"] },
+        "sourceMaterialProperty": { "enum": ["base-color", "normal", "roughness", "metallic", "ambient-occlusion", "metallic-roughness", "emissive"] },
+        "packedChannels": { "$ref": "#/$defs/packedChannels" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "canonicalChannel": { "const": "normal" } }, "required": ["canonicalChannel"] },
+          "then": { "properties": { "nativeChannel": { "const": "normal" }, "srgb": { "const": false }, "compression": { "const": "normal-map" }, "samplerType": { "const": "normal" }, "greenChannel": { "const": "flip-for-directx" } } }
+        },
+        {
+          "if": { "properties": { "canonicalChannel": { "enum": ["base-color", "emissive"] } }, "required": ["canonicalChannel"] },
+          "then": { "properties": { "srgb": { "const": true }, "compression": { "const": "default" }, "samplerType": { "const": "color" }, "greenChannel": { "const": "unchanged" } } }
+        },
+        {
+          "if": { "properties": { "canonicalChannel": { "const": "metallic-roughness" } }, "required": ["canonicalChannel"] },
+          "then": { "required": ["packedChannels"], "properties": { "packedChannels": { "$ref": "#/$defs/packedChannels" }, "nativeChannel": { "const": "metallic-roughness" }, "srgb": { "const": false }, "compression": { "const": "masks" }, "samplerType": { "const": "masks" }, "greenChannel": { "const": "unchanged" } } },
+          "else": { "not": { "required": ["packedChannels"] } }
+        },
+        {
+          "if": { "properties": { "canonicalChannel": { "enum": ["roughness", "metallic", "ambient-occlusion"] } }, "required": ["canonicalChannel"] },
+          "then": { "properties": { "srgb": { "const": false }, "compression": { "const": "masks" }, "samplerType": { "const": "masks" }, "greenChannel": { "const": "unchanged" } } }
+        },
+        {
+          "if": { "properties": { "canonicalChannel": { "enum": ["roughness", "metallic"] } }, "required": ["canonicalChannel"] },
+          "then": { "properties": { "nativeRequired": { "const": false }, "channelDisposition": { "const": "canonical-package-only" }, "nativeDestination": { "const": null } } },
+          "else": { "properties": { "nativeRequired": { "const": true }, "channelDisposition": { "const": "native-import-required" }, "nativeDestination": { "$ref": "#/$defs/unrealPath" } } }
+        }
+      ]
+    },
+    "emissive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "outputMultiplier", "sourceMaterialProperty"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "outputMultiplier": { "type": "number", "minimum": 0 },
+        "sourceMaterialProperty": { "const": "emissive" }
+      },
+      "allOf": [
+        { "if": { "properties": { "enabled": { "const": true } }, "required": ["enabled"] }, "then": { "properties": { "outputMultiplier": { "const": 1 } } }, "else": { "properties": { "outputMultiplier": { "const": 0 } } } }
+      ]
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["materialInstanceId", "sourceMaterialName", "textureSetId", "sourceAssetId", "sourceLodLevel", "sourceImportDestination", "parentDestination", "destination", "bindingStrategy", "channels", "emissive"],
+      "properties": {
+        "materialInstanceId": { "$ref": "#/$defs/nonEmpty" },
+        "sourceMaterialName": { "$ref": "#/$defs/nonEmpty" },
+        "textureSetId": { "$ref": "#/$defs/nonEmpty" },
+        "sourceAssetId": { "$ref": "#/$defs/nonEmpty" },
+        "sourceLodLevel": { "const": 0 },
+        "sourceImportDestination": { "$ref": "#/$defs/unrealPath" },
+        "parentDestination": { "$ref": "#/$defs/unrealPath" },
+        "destination": { "$ref": "#/$defs/unrealPath" },
+        "bindingStrategy": { "const": "native-package-texture-parent-material-instance" },
+        "channels": { "type": "array", "minItems": 6, "maxItems": 7, "items": { "$ref": "#/$defs/textureChannel" } },
+        "emissive": { "$ref": "#/$defs/emissive" }
+      }
+    },
+    "lodSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "sourceLod", "triangleCount", "sourceVertexCount", "sourceGeometryChecksum", "sourceTransformChecksum", "fallback", "sourceMeshName", "sourceNodeIndex", "sourceMeshIndex", "sourceParentNodeIndex", "sourceParentNodeName", "sourceNodeTransform", "sourceWorldTransform", "sourceLocalBounds", "expectedSourceWorldBounds", "expectedImportedMeshBounds", "sourceMaterialBindings"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "sourceLod": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "triangleCount": { "type": "integer", "minimum": 1 },
+        "sourceVertexCount": { "type": "integer", "minimum": 1 },
+        "sourceGeometryChecksum": { "$ref": "#/$defs/sha256" },
+        "sourceTransformChecksum": { "$ref": "#/$defs/sha256" },
+        "fallback": { "type": "boolean" },
+        "sourceMeshName": { "$ref": "#/$defs/nonEmpty" },
+        "sourceNodeIndex": { "type": "integer", "minimum": 0 },
+        "sourceMeshIndex": { "type": "integer", "minimum": 0 },
+        "sourceParentNodeIndex": { "type": ["integer", "null"], "minimum": 0 },
+        "sourceParentNodeName": { "type": ["string", "null"], "minLength": 1 },
+        "sourceNodeTransform": { "$ref": "#/$defs/sourceNodeTransform" },
+        "sourceWorldTransform": { "$ref": "#/$defs/sourceWorldTransform" },
+        "sourceLocalBounds": { "$ref": "#/$defs/sourceBounds" },
+        "expectedSourceWorldBounds": { "$ref": "#/$defs/sourceBounds" },
+        "expectedImportedMeshBounds": { "$ref": "#/$defs/unrealBounds" },
+        "sourceMaterialBindings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sourceMaterialBinding" } }
+      }
+    },
+    "lodSource0": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level", "sourceLod", "triangleCount", "sourceVertexCount", "sourceGeometryChecksum", "sourceTransformChecksum", "fallback", "sourceMeshName", "sourceNodeIndex", "sourceMeshIndex", "sourceParentNodeIndex", "sourceParentNodeName", "sourceNodeTransform", "sourceWorldTransform", "sourceLocalBounds", "expectedSourceWorldBounds", "expectedImportedMeshBounds", "sourceMaterialBindings"],
+      "properties": { "level": { "const": 0 }, "sourceLod": { "const": 0 }, "triangleCount": { "type": "integer", "minimum": 1 }, "sourceVertexCount": { "type": "integer", "minimum": 1 }, "sourceGeometryChecksum": { "$ref": "#/$defs/sha256" }, "sourceTransformChecksum": { "$ref": "#/$defs/sha256" }, "fallback": { "const": false }, "sourceMeshName": { "$ref": "#/$defs/nonEmpty" }, "sourceNodeIndex": { "type": "integer", "minimum": 0 }, "sourceMeshIndex": { "type": "integer", "minimum": 0 }, "sourceParentNodeIndex": { "type": ["integer", "null"], "minimum": 0 }, "sourceParentNodeName": { "type": ["string", "null"], "minLength": 1 }, "sourceNodeTransform": { "$ref": "#/$defs/sourceNodeTransform" }, "sourceWorldTransform": { "$ref": "#/$defs/sourceWorldTransform" }, "sourceLocalBounds": { "$ref": "#/$defs/sourceBounds" }, "expectedSourceWorldBounds": { "$ref": "#/$defs/sourceBounds" }, "expectedImportedMeshBounds": { "$ref": "#/$defs/unrealBounds" }, "sourceMaterialBindings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sourceMaterialBinding" } } }
+    },
+    "lodSource1": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level", "sourceLod", "triangleCount", "sourceVertexCount", "sourceGeometryChecksum", "sourceTransformChecksum", "fallback", "sourceMeshName", "sourceNodeIndex", "sourceMeshIndex", "sourceParentNodeIndex", "sourceParentNodeName", "sourceNodeTransform", "sourceWorldTransform", "sourceLocalBounds", "expectedSourceWorldBounds", "expectedImportedMeshBounds", "sourceMaterialBindings"],
+      "properties": { "level": { "const": 1 }, "sourceLod": { "type": "integer", "minimum": 0, "maximum": 1 }, "triangleCount": { "type": "integer", "minimum": 1 }, "sourceVertexCount": { "type": "integer", "minimum": 1 }, "sourceGeometryChecksum": { "$ref": "#/$defs/sha256" }, "sourceTransformChecksum": { "$ref": "#/$defs/sha256" }, "fallback": { "type": "boolean" }, "sourceMeshName": { "$ref": "#/$defs/nonEmpty" }, "sourceNodeIndex": { "type": "integer", "minimum": 0 }, "sourceMeshIndex": { "type": "integer", "minimum": 0 }, "sourceParentNodeIndex": { "type": ["integer", "null"], "minimum": 0 }, "sourceParentNodeName": { "type": ["string", "null"], "minLength": 1 }, "sourceNodeTransform": { "$ref": "#/$defs/sourceNodeTransform" }, "sourceWorldTransform": { "$ref": "#/$defs/sourceWorldTransform" }, "sourceLocalBounds": { "$ref": "#/$defs/sourceBounds" }, "expectedSourceWorldBounds": { "$ref": "#/$defs/sourceBounds" }, "expectedImportedMeshBounds": { "$ref": "#/$defs/unrealBounds" }, "sourceMaterialBindings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sourceMaterialBinding" } } }
+    },
+    "lodSource2": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level", "sourceLod", "triangleCount", "sourceVertexCount", "sourceGeometryChecksum", "sourceTransformChecksum", "fallback", "sourceMeshName", "sourceNodeIndex", "sourceMeshIndex", "sourceParentNodeIndex", "sourceParentNodeName", "sourceNodeTransform", "sourceWorldTransform", "sourceLocalBounds", "expectedSourceWorldBounds", "expectedImportedMeshBounds", "sourceMaterialBindings"],
+      "properties": { "level": { "const": 2 }, "sourceLod": { "type": "integer", "minimum": 0, "maximum": 2 }, "triangleCount": { "type": "integer", "minimum": 1 }, "sourceVertexCount": { "type": "integer", "minimum": 1 }, "sourceGeometryChecksum": { "$ref": "#/$defs/sha256" }, "sourceTransformChecksum": { "$ref": "#/$defs/sha256" }, "fallback": { "type": "boolean" }, "sourceMeshName": { "$ref": "#/$defs/nonEmpty" }, "sourceNodeIndex": { "type": "integer", "minimum": 0 }, "sourceMeshIndex": { "type": "integer", "minimum": 0 }, "sourceParentNodeIndex": { "type": ["integer", "null"], "minimum": 0 }, "sourceParentNodeName": { "type": ["string", "null"], "minLength": 1 }, "sourceNodeTransform": { "$ref": "#/$defs/sourceNodeTransform" }, "sourceWorldTransform": { "$ref": "#/$defs/sourceWorldTransform" }, "sourceLocalBounds": { "$ref": "#/$defs/sourceBounds" }, "expectedSourceWorldBounds": { "$ref": "#/$defs/sourceBounds" }, "expectedImportedMeshBounds": { "$ref": "#/$defs/unrealBounds" }, "sourceMaterialBindings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sourceMaterialBinding" } } }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "destination", "actorLabel", "relationship", "parentActorLabel", "transformDisposition", "sourceNodeTransform", "sourceWorldTransform", "sourceLocalBounds", "expectedSourceWorldBounds", "expectedImportedMeshBounds", "expectedSemanticWorldBounds", "actorLocalTransform", "transformChecksum", "materialInstanceIds", "lodSources"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmpty" },
+        "destination": { "$ref": "#/$defs/unrealPath" },
+        "actorLabel": { "$ref": "#/$defs/nonEmpty" },
+        "relationship": { "enum": ["root", "child"] },
+        "parentActorLabel": { "type": ["string", "null"], "minLength": 1 },
+        "transformDisposition": { "enum": ["baked-into-imported-mesh", "actor-local-transform"] },
+        "sourceNodeTransform": { "$ref": "#/$defs/sourceNodeTransform" },
+        "sourceWorldTransform": { "$ref": "#/$defs/sourceWorldTransform" },
+        "sourceLocalBounds": { "$ref": "#/$defs/sourceBounds" },
+        "expectedSourceWorldBounds": { "$ref": "#/$defs/sourceBounds" },
+        "expectedImportedMeshBounds": { "$ref": "#/$defs/unrealBounds" },
+        "expectedSemanticWorldBounds": { "$ref": "#/$defs/unrealBounds" },
+        "actorLocalTransform": { "$ref": "#/$defs/transform" },
+        "transformChecksum": { "$ref": "#/$defs/sha256" },
+        "materialInstanceIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "lodSources": {
+          "type": "array",
+          "prefixItems": [{ "$ref": "#/$defs/lodSource0" }, { "$ref": "#/$defs/lodSource1" }, { "$ref": "#/$defs/lodSource2" }],
+          "minItems": 3,
+          "maxItems": 3,
+          "items": false
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "relationship": { "const": "root" } }, "required": ["relationship"] }, "then": { "properties": { "parentActorLabel": { "type": "null" } } }, "else": { "properties": { "parentActorLabel": { "type": "string", "minLength": 1 } } } }
+      ]
+    },
+    "assemblyPartExpectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["partName", "sourceCenterMeters", "sourceExtentsMeters", "expectedImportedMeshCenterCm", "expectedImportedMeshExtentsCm", "expectedSemanticWorldCenterCm", "expectedSemanticWorldExtentsCm"],
+      "properties": {
+        "partName": { "$ref": "#/$defs/nonEmpty" },
+        "sourceCenterMeters": { "$ref": "#/$defs/vector" },
+        "sourceExtentsMeters": { "$ref": "#/$defs/vector" },
+        "expectedImportedMeshCenterCm": { "$ref": "#/$defs/vector" },
+        "expectedImportedMeshExtentsCm": { "$ref": "#/$defs/vector" },
+        "expectedSemanticWorldCenterCm": { "$ref": "#/$defs/vector" },
+        "expectedSemanticWorldExtentsCm": { "$ref": "#/$defs/vector" }
+      }
+    },
+    "assemblyValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meshLocalTransformDisposition", "sourceAggregateBounds", "expectedImportedMeshAggregateBounds", "expectedSemanticWorldAggregateBounds", "parts", "sourceToNativeToleranceCm"],
+      "properties": {
+        "meshLocalTransformDisposition": { "enum": ["baked-into-imported-mesh", "actor-local-transform"] },
+        "sourceAggregateBounds": { "$ref": "#/$defs/sourceBounds" },
+        "expectedImportedMeshAggregateBounds": { "$ref": "#/$defs/unrealBounds" },
+        "expectedSemanticWorldAggregateBounds": { "$ref": "#/$defs/unrealBounds" },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/assemblyPartExpectation" } },
+        "sourceToNativeToleranceCm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      }
+    },
+    "importedSourceMesh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceNodeIndex", "sourceMeshIndex", "assetName", "assetClass"],
+      "properties": {
+        "sourceNodeIndex": { "type": "integer", "minimum": 0 },
+        "sourceMeshIndex": { "type": "integer", "minimum": 0 },
+        "assetName": { "$ref": "#/$defs/importedAssetName" },
+        "assetClass": { "const": "StaticMesh" }
+      }
+    },
+    "importedSourceMaterial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gltfMaterialIndex", "materialName", "materialRecipeId", "assetName", "assetClass"],
+      "properties": {
+        "gltfMaterialIndex": { "type": "integer", "minimum": 0 },
+        "materialName": { "$ref": "#/$defs/nonEmpty" },
+        "materialRecipeId": { "$ref": "#/$defs/nonEmpty" },
+        "assetName": { "$ref": "#/$defs/importedAssetName" },
+        "assetClass": { "const": "Material" }
+      }
+    },
+    "importedSourceTextureCandidateGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["imageIndex", "textureIndex", "gltfMaterialIndex", "materialInstanceId", "semanticChannel", "sourcePackageTexturePath", "assetClass", "acceptedAssetNameCandidates"],
+      "properties": {
+        "imageIndex": { "type": "integer", "minimum": 0 },
+        "textureIndex": { "type": "integer", "minimum": 0 },
+        "gltfMaterialIndex": { "type": "integer", "minimum": 0 },
+        "materialInstanceId": { "$ref": "#/$defs/nonEmpty" },
+        "semanticChannel": { "enum": ["base-color", "metallic-roughness", "normal", "ambient-occlusion", "emissive"] },
+        "sourcePackageTexturePath": { "$ref": "#/$defs/packagePath" },
+        "assetClass": { "const": "Texture2D" },
+        "acceptedAssetNameCandidates": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/importedAssetName" } }
+      }
+    },
+    "importedSourceInventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meshes", "materials", "textureCandidateGroups"],
+      "properties": {
+        "meshes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/importedSourceMesh" } },
+        "materials": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/importedSourceMaterial" } },
+        "textureCandidateGroups": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/importedSourceTextureCandidateGroup" } }
+      }
+    },
+    "lod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "packagePath", "checksum", "importDestination", "sourceTriangleCount", "sourceVertexCount", "nativeAssembledTriangleCount", "sourceAssembledVertexCount", "screenSize", "importedSourceInventory"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "packagePath": { "$ref": "#/$defs/packagePath" },
+        "checksum": { "$ref": "#/$defs/sha256" },
+        "importDestination": { "$ref": "#/$defs/unrealPath" },
+        "sourceTriangleCount": { "type": "integer", "minimum": 1 },
+        "sourceVertexCount": { "type": "integer", "minimum": 1 },
+        "nativeAssembledTriangleCount": { "type": "integer", "minimum": 1 },
+        "sourceAssembledVertexCount": { "type": "integer", "minimum": 1 },
+        "screenSize": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "importedSourceInventory": { "$ref": "#/$defs/importedSourceInventory" }
+      }
+    },
+    "lod0": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level", "packagePath", "checksum", "importDestination", "sourceTriangleCount", "sourceVertexCount", "nativeAssembledTriangleCount", "sourceAssembledVertexCount", "screenSize", "importedSourceInventory"],
+      "properties": { "level": { "const": 0 }, "packagePath": { "$ref": "#/$defs/packagePath" }, "checksum": { "$ref": "#/$defs/sha256" }, "importDestination": { "$ref": "#/$defs/unrealPath" }, "sourceTriangleCount": { "type": "integer", "minimum": 1 }, "sourceVertexCount": { "type": "integer", "minimum": 1 }, "nativeAssembledTriangleCount": { "type": "integer", "minimum": 1 }, "sourceAssembledVertexCount": { "type": "integer", "minimum": 1 }, "screenSize": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "importedSourceInventory": { "$ref": "#/$defs/importedSourceInventory" } }
+    },
+    "lod1": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level", "packagePath", "checksum", "importDestination", "sourceTriangleCount", "sourceVertexCount", "nativeAssembledTriangleCount", "sourceAssembledVertexCount", "screenSize", "importedSourceInventory"],
+      "properties": { "level": { "const": 1 }, "packagePath": { "$ref": "#/$defs/packagePath" }, "checksum": { "$ref": "#/$defs/sha256" }, "importDestination": { "$ref": "#/$defs/unrealPath" }, "sourceTriangleCount": { "type": "integer", "minimum": 1 }, "sourceVertexCount": { "type": "integer", "minimum": 1 }, "nativeAssembledTriangleCount": { "type": "integer", "minimum": 1 }, "sourceAssembledVertexCount": { "type": "integer", "minimum": 1 }, "screenSize": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "importedSourceInventory": { "$ref": "#/$defs/importedSourceInventory" } }
+    },
+    "lod2": {
+      "type": "object", "additionalProperties": false,
+      "required": ["level", "packagePath", "checksum", "importDestination", "sourceTriangleCount", "sourceVertexCount", "nativeAssembledTriangleCount", "sourceAssembledVertexCount", "screenSize", "importedSourceInventory"],
+      "properties": { "level": { "const": 2 }, "packagePath": { "$ref": "#/$defs/packagePath" }, "checksum": { "$ref": "#/$defs/sha256" }, "importDestination": { "$ref": "#/$defs/unrealPath" }, "sourceTriangleCount": { "type": "integer", "minimum": 1 }, "sourceVertexCount": { "type": "integer", "minimum": 1 }, "nativeAssembledTriangleCount": { "type": "integer", "minimum": 1 }, "sourceAssembledVertexCount": { "type": "integer", "minimum": 1 }, "screenSize": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "importedSourceInventory": { "$ref": "#/$defs/importedSourceInventory" } }
+    },
+    "assemblyRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rootId", "actorLabel", "actorClass", "levelPath", "rootPartName", "placementTransform", "meshLocalTransformDisposition", "rootSemanticCorrection", "finalSemanticForwardVector", "finalSemanticUpVector", "finalSemanticLeftVector", "childPolicy"],
+      "properties": {
+        "rootId": { "$ref": "#/$defs/nonEmpty" },
+        "actorLabel": { "$ref": "#/$defs/nonEmpty" },
+        "actorClass": { "const": "StaticMeshActor" },
+        "levelPath": { "const": "/Game/AssetForgeAcceptance" },
+        "rootPartName": { "$ref": "#/$defs/nonEmpty" },
+        "placementTransform": { "$ref": "#/$defs/transform" },
+        "meshLocalTransformDisposition": { "enum": ["baked-into-imported-mesh", "actor-local-transform"] },
+        "rootSemanticCorrection": { "$ref": "#/$defs/rootSemanticCorrection" },
+        "finalSemanticForwardVector": { "const": { "x": 1, "y": 0, "z": 0 } },
+        "finalSemanticUpVector": { "const": { "x": 0, "y": 0, "z": 1 } },
+        "finalSemanticLeftVector": { "const": { "x": 0, "y": -1, "z": 0 } },
+        "childPolicy": { "const": "attach-keep-relative-destroy-children-before-root" }
+      }
+    },
+    "socket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "anchorPartName", "managementTag", "transform"],
+      "properties": { "name": { "$ref": "#/$defs/nonEmpty" }, "anchorPartName": { "$ref": "#/$defs/nonEmpty" }, "managementTag": { "const": "AssetForgeManagedV1" }, "transform": { "$ref": "#/$defs/transform" } }
+    },
+    "collider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role", "targetPartName", "shape", "transform", "dimensionsCm", "collisionEnabled", "implementation"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmpty" },
+        "role": { "$ref": "#/$defs/nonEmpty" },
+        "targetPartName": { "$ref": "#/$defs/nonEmpty" },
+        "shape": { "enum": ["box", "capsule", "cylinder"] },
+        "transform": { "$ref": "#/$defs/transform" },
+        "dimensionsCm": { "$ref": "#/$defs/vector" },
+        "collisionEnabled": { "type": "boolean" },
+        "implementation": { "enum": ["box", "capsule", "transform-aware-8-box-cylinder", "excluded"] }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "variantKey", "selection", "assetState", "placementId", "nativeRepresentation", "assemblyRoot", "assemblyValidation", "pivotPolicy", "materialInstanceIds", "parts", "lods", "sockets", "colliders"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "variantKey": { "$ref": "#/$defs/slug" },
+        "selection": { "$ref": "#/$defs/selection" },
+        "assetState": { "enum": ["complete", "construction-frame", "damaged"] },
+        "placementId": { "$ref": "#/$defs/nonEmpty" },
+        "nativeRepresentation": { "const": "attached-actor-assembly" },
+        "assemblyRoot": { "$ref": "#/$defs/assemblyRoot" },
+        "assemblyValidation": { "$ref": "#/$defs/assemblyValidation" },
+        "pivotPolicy": { "enum": ["handheld-grip-origin-v1", "modular-lower-grid-v1", "placeable-ground-origin-v1"] },
+        "materialInstanceIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" } },
+        "lods": {
+          "type": "array",
+          "prefixItems": [{ "$ref": "#/$defs/lod0" }, { "$ref": "#/$defs/lod1" }, { "$ref": "#/$defs/lod2" }],
+          "minItems": 3,
+          "maxItems": 3,
+          "items": false
+        },
+        "sockets": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/socket" } },
+        "colliders": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/collider" } }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "orderedStages", "recoverablePartialFailure", "requestSchema", "resultSchema", "unsupportedCommandletDisposition"],
+      "properties": {
+        "environment": { "const": "already-running-interactive-editor" },
+        "orderedStages": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "validate" }, { "const": "lod-sources" }, { "const": "native-assets" },
+            { "const": "textures" }, { "const": "materials" }, { "const": "sockets" },
+            { "const": "collision" }, { "const": "placement" }, { "const": "save" }, { "const": "inspect" }
+          ],
+          "minItems": 10,
+          "maxItems": 10,
+          "items": false
+        },
+        "recoverablePartialFailure": { "const": true },
+        "requestSchema": { "const": "asset-forge.unreal-request/1.2.0" },
+        "resultSchema": { "const": "asset-forge.unreal-result/1.2.0" },
+        "unsupportedCommandletDisposition": { "const": "unsupported-execution" }
+      }
+    }
+  }
+}

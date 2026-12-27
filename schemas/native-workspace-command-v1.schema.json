@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-workspace-command-v1.schema.json",
+  "title": "Asset Forge native workspace command result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operation", "status", "sessionId", "workspaceId", "writeCount", "errors"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "operation": {
+      "enum": [
+        "workspace-create", "workspace-open", "workspace-read", "workspace-save-working-copy",
+        "workspace-checkpoint", "workspace-restore-revision", "workspace-update-revision-refs", "workspace-switch-revision-line", "workspace-record-build", "workspace-fork", "workspace-close",
+        "workspace-verify", "workspace-repair", "cache-lookup", "cache-write", "cache-stats",
+        "cache-prune-preview", "cache-prune-apply", "cache-verify-repair", "cache-quarantine", "portable-export",
+        "portable-import", "recent-list", "recent-remove"
+      ]
+    },
+    "status": { "enum": ["succeeded", "failed", "read-only", "recovery-required"] },
+    "sessionId": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+    "workspaceId": { "anyOf": [{ "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" }, { "type": "null" }] },
+    "writeCount": { "type": "integer", "minimum": 0 },
+    "errors": { "type": "array", "items": { "$ref": "native-workspace-common-v1.schema.json#/$defs/structuredError" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "succeeded" } }, "required": ["status"] },
+      "then": { "properties": { "errors": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "failed" } }, "required": ["status"] },
+      "then": { "properties": { "errors": { "minItems": 1 } } }
+    }
+  ]
+}

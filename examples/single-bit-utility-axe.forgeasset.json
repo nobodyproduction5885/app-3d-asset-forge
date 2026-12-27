@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "family": {
+    "familyId": "fam_example_axe",
+    "familySlug": "hafted-axe-single-bit-utility",
+    "displayName": "Single-Bit Utility Axe",
+    "summary": "A grounded family of single-bit utility axes with stone, iron, and steel construction while preserving grip placement and readable proportions.",
+    "classification": {
+      "kind": "static-prop",
+      "form": "handheld",
+      "archetype": "axe",
+      "capabilities": ["woodcutting", "melee", "harvesting"]
+    },
+    "familyDna": {
+      "parts": ["head", "haft", "binding", "grip"],
+      "requiredSockets": ["grip-primary"],
+      "materialSlots": ["head", "haft", "binding", "grip"],
+      "silhouetteRules": ["one readable cutting edge", "clear head-to-haft transition", "balanced third-person silhouette"],
+      "lockedProperties": ["unit-scale", "pivot-policy", "lod-policy", "preview-camera", "grip-position", "part-names"],
+      "mutationBudget": 0.28
+    },
+    "variantAxes": [
+      { "key": "construction", "label": "Construction", "values": ["bound-stone", "forged-iron", "forged-steel"], "selectedValues": ["bound-stone", "forged-iron", "forged-steel"], "required": true },
+      { "key": "condition", "label": "Condition", "values": ["new", "used", "weathered"], "selectedValues": ["new", "used"], "required": false }
+    ]
+  },
+  "styleProfile": {
+    "name": "grounded-fantasy",
+    "realism": 0.86,
+    "ornamentation": 0.22,
+    "wear": 0.36,
+    "asymmetry": 0.12,
+    "groundedConstruction": 0.92,
+    "notes": ["Prioritize believable construction and PBR response.", "Preserve family coherence across all selected variants."]
+  },
+  "generation": {
+    "directionCandidateCount": 4,
+    "representativeVariants": ["bound-stone-new", "forged-iron-used", "forged-steel-new"],
+    "seedPolicy": "fixed-per-candidate",
+    "baseSeed": 18394721
+  },
+  "targets": [
+    { "profile": "unity-hdrp-realtime", "quality": "game-ready", "enabled": true }
+  ],
+  "validationProfile": "handheld-prop-v1",
+  "projectBindings": [
+    {
+      "projectId": "game-sample-catalog",
+      "externalAssetIds": ["DEMO-OFFLINE-STONE-AXE", "EQP-IRON-AXE", "EQP-STEEL-AXE"],
+      "displayName": "Stone / Iron / Steel Axe progression",
+      "gameplayRole": "harvesting-tool",
+      "notes": "External IDs are aliases only."
+    }
+  ],
+  "createdAt": "2026-08-29T00:00:00.000Z",
+  "updatedAt": "2026-08-29T00:00:00.000Z"
+}

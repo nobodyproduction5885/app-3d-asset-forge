@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "generatorVersion": "0.1.0",
+  "capabilities": [
+    { "templateId": "single-bit-utility-axe", "archetype": "axe", "stage": "procedural-baseline" },
+    { "templateId": "straight-blade-sword", "archetype": "sword", "stage": "procedural-baseline" },
+    { "templateId": "hafted-pickaxe", "archetype": "pickaxe", "stage": "procedural-baseline" },
+    { "templateId": "hafted-hammer", "archetype": "hammer", "stage": "procedural-baseline" },
+    { "templateId": "shafted-spear", "archetype": "spear", "stage": "procedural-baseline" },
+    { "templateId": "round-shield", "archetype": "shield", "stage": "procedural-baseline" },
+    { "templateId": "modular-foundation", "archetype": "foundation", "stage": "procedural-baseline" },
+    { "templateId": "modular-wall", "archetype": "wall", "stage": "procedural-baseline" },
+    { "templateId": "signal-beacon", "archetype": "beacon", "stage": "procedural-baseline" },
+    { "templateId": "storage-crate", "archetype": "crate", "stage": "procedural-baseline" },
+    { "templateId": "humanoid-base", "archetype": "humanoid", "stage": "blockout" },
+    { "templateId": "quadruped-canid", "archetype": "canid", "stage": "blockout" },
+    { "templateId": "single-mast-sloop", "archetype": "sloop", "stage": "blockout" },
+    { "templateId": "deck-cannon", "archetype": "cannon", "stage": "procedural-baseline" }
+  ]
+}

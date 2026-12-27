@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-catalog-source-v2.schema.json",
+  "title": "Native Catalog Source v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "snapshots", "activeSnapshotId", "records", "facets", "capabilities", "mappings", "ledgers", "diffs", "parseResults", "legacyRecords"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "kind": { "const": "asset-forge-catalog-source" },
+    "snapshots": { "type": "array", "maxItems": 128, "items": { "$ref": "https://nobodyworld.example/schemas/consumer-source-snapshot-v1.schema.json" } },
+    "activeSnapshotId": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+    "records": { "type": "array", "maxItems": 50000, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-source-record-v2.schema.json" } },
+    "facets": { "type": "array", "maxItems": 100000, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-demand-facet-v1.schema.json" } },
+    "capabilities": { "type": "array", "maxItems": 100000, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-capability-state-v1.schema.json" } },
+    "mappings": { "type": "array", "maxItems": 50000, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-physical-mapping-v1.schema.json" } },
+    "ledgers": { "type": "array", "maxItems": 128, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-mapping-ledger-v1.schema.json" } },
+    "diffs": { "type": "array", "maxItems": 127, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-snapshot-diff-v1.schema.json" } },
+    "parseResults": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schemaVersion", "snapshotId", "status", "recordCount", "facetCount", "primaryCount", "secondaryCount", "derivedCount", "ignoredTableCount", "issues", "semanticHash"],
+        "properties": {
+          "schemaVersion": { "const": "1.0" },
+          "snapshotId": { "$ref": "#/$defs/sha256" },
+          "status": { "enum": ["complete", "partial", "failed"] },
+          "recordCount": { "type": "integer", "minimum": 0, "maximum": 50000 },
+          "facetCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "primaryCount": { "type": "integer", "minimum": 0, "maximum": 50000 },
+          "secondaryCount": { "type": "integer", "minimum": 0, "maximum": 50000 },
+          "derivedCount": { "type": "integer", "minimum": 0, "maximum": 50000 },
+          "ignoredTableCount": { "type": "integer", "minimum": 0, "maximum": 512 },
+          "issues": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "severity", "path", "line", "message"],
+              "properties": {
+                "code": { "type": "string", "minLength": 1, "maxLength": 128 },
+                "severity": { "enum": ["warning", "error"] },
+                "path": { "type": "string", "minLength": 1, "maxLength": 512 },
+                "line": { "type": ["integer", "null"], "minimum": 1, "maximum": 100000 },
+                "message": { "type": "string", "minLength": 1, "maxLength": 2048 }
+              }
+            }
+          },
+          "semanticHash": { "$ref": "#/$defs/sha256" }
+        }
+      }
+    },
+    "legacyRecords": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sourceProject", "displayName", "rawText", "scopeLane", "normalizedDomain", "flags", "confidence", "ignored"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "sourceProject": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "sourceId": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 2048 },
+          "rawCategory": { "type": "string", "maxLength": 2048 },
+          "tier": { "type": "string", "maxLength": 128 },
+          "rawText": { "type": "string", "maxLength": 16384 },
+          "scopeLane": { "enum": ["generate-3d", "derive-2d", "generate-animation", "generate-vfx", "project-data", "external-audio", "terrain-world", "duplicate-alias", "deferred", "unresolved"] },
+          "normalizedDomain": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "proposedFamilySlug": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "flags": { "type": "array", "uniqueItems": true, "maxItems": 64, "items": { "type": "string", "minLength": 1, "maxLength": 128 } },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "ignored": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

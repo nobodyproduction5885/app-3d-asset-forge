@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/unreal-adapter-request-v1.schema.json",
+  "title": "Asset Forge Unreal adapter request v1.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestSchema", "mode", "packagePath", "packageSha256", "planChecksum", "externalSourceAttestation", "expectedFixtureProject", "conflictPolicy"],
+  "properties": {
+    "schemaVersion": { "const": "1.2.0" },
+    "requestSchema": { "const": "asset-forge.unreal-request/1.2.0" },
+    "mode": { "enum": ["validate", "registry", "import", "placement", "save", "full"] },
+    "packagePath": { "$ref": "#/$defs/localRelativePath" },
+    "packageSha256": { "$ref": "#/$defs/sha256" },
+    "planPath": { "$ref": "#/$defs/localRelativePath" },
+    "planChecksum": { "$ref": "#/$defs/sha256" },
+    "externalSourceAttestation": { "$ref": "#/$defs/sourceAttestation" },
+    "expectedFixtureProject": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$" },
+    "variantKey": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "assetState": { "enum": ["complete", "construction-frame", "damaged"] },
+    "conflictPolicy": { "enum": ["fail", "verified-reuse", "deterministic-replacement"] }
+  },
+  "dependentRequired": {
+    "planPath": ["planChecksum"],
+    "assetState": ["variantKey"]
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "gitSha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "localRelativePath": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^(?!.*\\\\)(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9][A-Za-z0-9._/-]*$" },
+    "sourceAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verificationScope", "externalSourceCommitAttestation", "externalSourceTreeAttestation"],
+      "properties": {
+        "verificationScope": { "const": "external" },
+        "externalSourceCommitAttestation": { "$ref": "#/$defs/gitSha" },
+        "externalSourceTreeAttestation": { "$ref": "#/$defs/gitSha" }
+      }
+    }
+  }
+}

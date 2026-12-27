@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.2.0",
+  "runId": "semantic-axis-focused-v1-2",
+  "scenarios": [
+    "actor-transform-drift",
+    "child-actor-transform-drift",
+    "broken-attachment-hierarchy",
+    "wrong-child-mesh",
+    "missing-assembly-root",
+    "actor-level-drift",
+    "changed-source-mesh-same-triangles",
+    "incorrect-semantic-root-correction-sign",
+    "omitted-semantic-root-correction",
+    "double-applied-semantic-root-correction"
+  ]
+}

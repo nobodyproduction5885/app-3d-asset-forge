@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/consumer-source-snapshot-v1.schema.json",
+  "title": "ConsumerSourceSnapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "snapshotId", "authority", "repository", "branch", "commitSha", "treeSha", "documents", "manifestSha256"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "snapshotId": { "$ref": "#/$defs/sha256" },
+    "authority": { "enum": ["git-object", "local-files"] },
+    "repository": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "branch": { "type": "string", "minLength": 1, "maxLength": 255 },
+    "commitSha": { "oneOf": [{ "$ref": "#/$defs/gitSha" }, { "type": "null" }] },
+    "treeSha": { "oneOf": [{ "$ref": "#/$defs/gitSha" }, { "type": "null" }] },
+    "documents": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/document" }
+    },
+    "manifestSha256": { "$ref": "#/$defs/sha256" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "authority": { "const": "git-object" } } },
+      "then": {
+        "properties": {
+          "commitSha": { "$ref": "#/$defs/gitSha" },
+          "treeSha": { "$ref": "#/$defs/gitSha" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "gitSha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "documentId", "path", "role", "gitBlobSha", "contentSha256", "byteLength"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "documentId": { "$ref": "#/$defs/sha256" },
+        "path": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^(?![A-Za-z]:|/|\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+        "role": { "enum": ["primary-catalog", "secondary-hints", "pipeline-reference", "naming-reference", "icon-catalog", "parser-reference"] },
+        "gitBlobSha": { "oneOf": [{ "$ref": "#/$defs/gitSha" }, { "type": "null" }] },
+        "contentSha256": { "$ref": "#/$defs/sha256" },
+        "byteLength": { "type": "integer", "minimum": 0, "maximum": 2097152 }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.local/app-3d-asset-forge/schemas/project-asset-bindings-v1.schema.json",
+  "title": "ProjectAssetBinding list v1.0",
+  "type": "array",
+  "uniqueItems": true,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["projectId", "externalAssetIds"],
+    "properties": {
+      "projectId": { "type": "string", "minLength": 1 },
+      "externalAssetIds": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "uniqueItems": true
+      },
+      "displayName": { "type": "string" },
+      "gameplayRole": { "type": "string" },
+      "gameplayTier": { "type": "string" },
+      "rarity": { "type": "string" },
+      "faction": { "type": "string" },
+      "notes": { "type": "string" }
+    }
+  }
+}

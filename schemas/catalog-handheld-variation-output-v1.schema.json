@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/catalog-handheld-variation-output-v1.schema.json",
+  "title": "catalog Handheld Variation Output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "sourceSnapshotId", "policy", "categories", "semanticHash"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "kind": { "const": "asset-forge-catalog-handheld-variation-output" },
+    "sourceSnapshotId": { "$ref": "#/$defs/sha256" },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archetypeGrammarImplemented", "excludedFromStructuralDiversity"],
+      "properties": {
+        "archetypeGrammarImplemented": { "const": false },
+        "excludedFromStructuralDiversity": { "type": "array", "minItems": 7, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "sourceRecordCounts", "mappingRelationshipCounts", "determination"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "label": { "type": "string", "minLength": 1 },
+          "sourceRecordCounts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "primary", "derived", "secondaryHint"],
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "primary": { "type": "integer", "minimum": 0 },
+              "derived": { "type": "integer", "minimum": 0 },
+              "secondaryHint": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "mappingRelationshipCounts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "canonical-family": { "type": "integer", "minimum": 0 },
+              "child-family": { "type": "integer", "minimum": 0 },
+              "structural-direction": { "type": "integer", "minimum": 0 },
+              "construction-material-variant": { "type": "integer", "minimum": 0 },
+              "condition-damage-state": { "type": "integer", "minimum": 0 },
+              "assembly-component": { "type": "integer", "minimum": 0 },
+              "project-only-alias-binding": { "type": "integer", "minimum": 0 },
+              "no-physical-asset": { "type": "integer", "minimum": 0 },
+              "unresolved": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "determination": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["separateFamilies", "childFamilies", "structuralDirections", "constructionMaterialVariants", "conditionStates", "projectOnlyDataAliases"],
+            "properties": {
+              "separateFamilies": { "$ref": "#/$defs/strings" },
+              "childFamilies": { "$ref": "#/$defs/strings" },
+              "structuralDirections": { "$ref": "#/$defs/strings" },
+              "constructionMaterialVariants": { "$ref": "#/$defs/strings" },
+              "conditionStates": { "$ref": "#/$defs/strings" },
+              "projectOnlyDataAliases": { "$ref": "#/$defs/strings" }
+            }
+          }
+        }
+      }
+    },
+    "semanticHash": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "strings": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+  }
+}

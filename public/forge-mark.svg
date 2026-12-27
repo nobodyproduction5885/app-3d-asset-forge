@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">3D Asset Forge</title>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9e36"/><stop offset="1" stop-color="#e45f0a"/></linearGradient></defs>
+  <rect width="128" height="128" rx="24" fill="#0c1115"/>
+  <path d="M23 77h82c-3 14-14 20-29 21v10H52V98C37 97 26 91 23 77Z" fill="url(#g)"/>
+  <path d="M36 65h56l13-12H78l-8-8H36Z" fill="#f58220"/>
+  <path d="M51 18 83 50 69 64 37 32Z" fill="url(#g)"/>
+  <path d="m42 24 8-8 39 39-8 8Z" fill="#ffae55"/>
+</svg>

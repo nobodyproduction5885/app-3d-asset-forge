@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-revision-refs-v1.schema.json",
+  "title": "Asset Forge revision refs v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "activeLine", "lines", "labels"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "activeLine": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "lines": {
+      "type": "array", "minItems": 1, "maxItems": 256,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "headRevisionId"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+          "headRevisionId": { "anyOf": [{ "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" }, { "type": "null" }] }
+        }
+      }
+    },
+    "labels": {
+      "type": "array", "maxItems": 1024,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["label", "revisionId"],
+        "properties": {
+          "label": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$" },
+          "revisionId": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" }
+        }
+      }
+    }
+  }
+}

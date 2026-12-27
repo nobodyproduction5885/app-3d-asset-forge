@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/catalog-mapping-decision-v2.schema.json",
+  "title": "Catalog Mapping Decision v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "snapshotId", "mappingId", "mappingCanonicalHash", "recordEvidence", "facetEvidence", "selectedTemplateId", "capabilityId", "capabilityCanonicalHash", "disposition", "rationale", "sequence", "supersedesDecisionId"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "id": { "$ref": "#/$defs/sha256" },
+    "snapshotId": { "$ref": "#/$defs/sha256" },
+    "mappingId": { "$ref": "#/$defs/sha256" },
+    "mappingCanonicalHash": { "$ref": "#/$defs/sha256" },
+    "recordEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "object", "additionalProperties": false, "required": ["recordId", "normalizedRowHash", "canonicalHash"], "properties": { "recordId": { "$ref": "#/$defs/sha256" }, "normalizedRowHash": { "$ref": "#/$defs/sha256" }, "canonicalHash": { "$ref": "#/$defs/sha256" } } } },
+    "facetEvidence": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "object", "additionalProperties": false, "required": ["facetId", "normalizedFacetHash"], "properties": { "facetId": { "$ref": "#/$defs/sha256" }, "normalizedFacetHash": { "$ref": "#/$defs/sha256" } } } },
+    "selectedTemplateId": { "type": ["string", "null"], "maxLength": 128 },
+    "capabilityId": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+    "capabilityCanonicalHash": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+    "disposition": { "enum": ["proposed", "accepted", "rejected", "deferred", "unresolved", "duplicate-alias", "excluded", "superseded"] },
+    "rationale": { "type": "string", "minLength": 1, "maxLength": 2048 },
+    "sequence": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+    "supersedesDecisionId": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

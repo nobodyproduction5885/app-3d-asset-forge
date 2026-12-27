@@ -1,0 +1,583 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/asset-build-manifest-v2.schema.json",
+  "title": "AssetBuildManifest v2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "buildId", "familyId", "familySlug", "candidateId", "candidateSeed", "recipeChecksum", "targetProfile", "quality", "compilerVersion", "generatorVersion", "generatorStage", "supportedQualityCeiling", "lodPolicyVersion", "renderProfileId", "renderProfileVersion", "presentationVersion", "evidenceSignatureAlgorithm", "evidenceSignatureVersion", "visualInputFingerprintVersion", "renderEnvironmentFingerprintVersion", "visualComparisonAlgorithm", "visualComparisonVersion", "resolvedRenderProfile", "renderEnvironment", "renderEnvironmentFingerprint", "variants", "variantValidation", "provenanceStatus", "approvalStatus", "generatedAt"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "buildId": { "$ref": "#/$defs/nonEmpty" },
+    "familyId": { "$ref": "#/$defs/nonEmpty" },
+    "familySlug": { "$ref": "#/$defs/slug" },
+    "candidateId": { "$ref": "#/$defs/nonEmpty" },
+    "candidateSeed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "recipeChecksum": { "$ref": "#/$defs/sha256" },
+    "targetProfile": { "$ref": "#/$defs/nonEmpty" },
+    "quality": { "enum": ["concept-direction", "draft", "prototype-ready", "game-ready", "project-ready", "production-candidate", "hero-candidate"] },
+    "compilerVersion": { "$ref": "#/$defs/version" },
+    "generatorVersion": { "$ref": "#/$defs/version" },
+    "generatorStage": { "enum": ["blockout", "procedural-baseline"] },
+    "supportedQualityCeiling": { "enum": ["draft", "prototype-ready"] },
+    "lodPolicyVersion": { "$ref": "#/$defs/version" },
+    "renderProfileId": { "$ref": "#/$defs/nonEmpty" },
+    "renderProfileVersion": { "$ref": "#/$defs/version" },
+    "presentationVersion": { "$ref": "#/$defs/version" },
+    "evidenceSignatureAlgorithm": { "const": "normalized-rgba-sha256" },
+    "evidenceSignatureVersion": { "$ref": "#/$defs/version" },
+    "visualInputFingerprintVersion": { "const": "1.0.0" },
+    "renderEnvironmentFingerprintVersion": { "const": "1.0.0" },
+    "visualComparisonAlgorithm": { "const": "normalized-rgba-l1-grid32" },
+    "visualComparisonVersion": { "const": "1.0.0" },
+    "resolvedRenderProfile": { "$ref": "#/$defs/renderProfile" },
+    "renderEnvironment": { "$ref": "#/$defs/renderEnvironment" },
+    "renderEnvironmentFingerprint": { "$ref": "#/$defs/environmentFingerprint" },
+    "variants": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variant" } },
+    "variantValidation": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/variantValidation" } },
+    "provenanceStatus": { "enum": ["complete", "incomplete"] },
+    "approvalStatus": { "enum": ["blocked", "eligible-for-review"] },
+    "generatedAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 120 },
+    "variantKey": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 80 },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "depth"],
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "depth": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "meshMaterialBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meshName", "materialNames"],
+      "properties": {
+        "meshName": { "$ref": "#/$defs/nonEmpty" },
+        "materialNames": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meshCount", "vertexCount", "triangleCount", "totalIndexCount", "incompleteIndexTriangleRemainder", "invalidIndexCount", "materialCount", "socketCount", "colliderCount", "socketNames", "colliderNames", "materialNames", "meshMaterialBindings", "nonFinitePositions", "degenerateTriangles", "uvCoverage", "normalCoverage", "bounds"],
+      "properties": {
+        "meshCount": { "type": "integer", "minimum": 1 },
+        "vertexCount": { "type": "integer", "minimum": 3 },
+        "triangleCount": { "type": "integer", "minimum": 1 },
+        "totalIndexCount": { "type": "integer", "minimum": 3 },
+        "incompleteIndexTriangleRemainder": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "invalidIndexCount": { "type": "integer", "minimum": 0 },
+        "materialCount": { "type": "integer", "minimum": 1 },
+        "socketCount": { "type": "integer", "minimum": 0 },
+        "colliderCount": { "type": "integer", "minimum": 0 },
+        "socketNames": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "colliderNames": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "materialNames": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "meshMaterialBindings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/meshMaterialBinding" } },
+        "nonFinitePositions": { "type": "integer", "minimum": 0 },
+        "degenerateTriangles": { "type": "integer", "minimum": 0 },
+        "uvCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "normalCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bounds": { "$ref": "#/$defs/bounds" }
+      }
+    },
+    "policyLevel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "detailRatio", "minimumTriangleRatio", "maximumTriangleRatio", "transitionScreenCoverage", "detailProfile"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "detailRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "minimumTriangleRatio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "maximumTriangleRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "transitionScreenCoverage": { "$ref": "#/$defs/transitionGuidance" },
+        "detailProfile": { "$ref": "#/$defs/detailProfile" }
+      }
+    },
+    "detailProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "profileVersion", "generatorVersion", "generatorStage", "supportedQualityCeiling", "physicalClass", "targetProfile", "quality", "lodLevel", "settings"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "profileVersion": { "$ref": "#/$defs/version" },
+        "generatorVersion": { "$ref": "#/$defs/version" },
+        "generatorStage": { "enum": ["blockout", "procedural-baseline"] },
+        "supportedQualityCeiling": { "enum": ["draft", "prototype-ready"] },
+        "physicalClass": { "enum": ["handheld", "modular-structure", "inventory-placeable", "mounted", "humanoid", "creature", "ship"] },
+        "targetProfile": { "$ref": "#/$defs/nonEmpty" },
+        "quality": { "enum": ["concept-direction", "draft", "prototype-ready", "game-ready", "project-ready", "production-candidate", "hero-candidate"] },
+        "lodLevel": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radialSegments", "curveSegments", "bevelSegments", "includeBevel", "repeatedDetailCount", "includeSecondaryParts", "includeOrnament", "includeSupportDetails", "surfaceSegments", "structuralSegments"],
+          "properties": {
+            "radialSegments": { "type": "integer", "minimum": 4 },
+            "curveSegments": { "type": "integer", "minimum": 1 },
+            "bevelSegments": { "type": "integer", "minimum": 0 },
+            "includeBevel": { "type": "boolean" },
+            "repeatedDetailCount": { "type": "integer", "minimum": 1 },
+            "includeSecondaryParts": { "type": "boolean" },
+            "includeOrnament": { "type": "boolean" },
+            "includeSupportDetails": { "type": "boolean" },
+            "surfaceSegments": { "type": "integer", "minimum": 2 },
+            "structuralSegments": { "type": "integer", "minimum": 2 }
+          }
+        }
+      }
+    },
+    "lodPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "policyVersion", "policyId", "physicalClass", "targetProfile", "quality", "levels"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "policyVersion": { "$ref": "#/$defs/version" },
+        "policyId": { "$ref": "#/$defs/nonEmpty" },
+        "physicalClass": { "enum": ["handheld", "modular-structure", "inventory-placeable", "mounted", "humanoid", "creature", "ship"] },
+        "targetProfile": { "$ref": "#/$defs/nonEmpty" },
+        "quality": { "enum": ["concept-direction", "draft", "prototype-ready", "game-ready", "project-ready", "production-candidate", "hero-candidate"] },
+        "levels": {
+          "type": "array",
+          "prefixItems": [
+            { "allOf": [{ "$ref": "#/$defs/policyLevel" }, { "type": "object", "properties": { "level": { "const": 0 } } }] },
+            { "allOf": [{ "$ref": "#/$defs/policyLevel" }, { "type": "object", "properties": { "level": { "const": 1 } } }] },
+            { "allOf": [{ "$ref": "#/$defs/policyLevel" }, { "type": "object", "properties": { "level": { "const": 2 } } }] }
+          ],
+          "minItems": 3,
+          "maxItems": 3,
+          "items": false
+        }
+      }
+    },
+    "lod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "path", "checksum", "metrics", "reductionRatio", "transitionGuidance", "identity", "validationStatus"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "path": { "type": "string", "pattern": "^models/[a-z0-9]+(?:-[a-z0-9]+)*/lod[0-2]\\.glb$" },
+        "checksum": { "$ref": "#/$defs/sha256" },
+        "metrics": { "$ref": "#/$defs/metrics" },
+        "reductionRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "transitionGuidance": { "$ref": "#/$defs/transitionGuidance" },
+        "identity": { "$ref": "#/$defs/lodIdentity" },
+        "validationStatus": { "enum": ["passed", "warning", "blocked"] }
+      }
+    },
+    "transitionGuidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum", "maximum"],
+      "properties": {
+        "minimum": { "type": "number", "minimum": 0, "maximum": 1 },
+        "maximum": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "point3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "socketIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "transform"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmpty" },
+        "transform": { "$ref": "#/$defs/transform" }
+      }
+    },
+    "quaternion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z", "w"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" },
+        "w": { "type": "number" }
+      }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "rotation", "scale"],
+      "properties": {
+        "position": { "$ref": "#/$defs/point3" },
+        "rotation": { "$ref": "#/$defs/quaternion" },
+        "scale": { "$ref": "#/$defs/point3" }
+      }
+    },
+    "colliderIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "dimensions", "policy", "position", "rotation", "scale"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmpty" },
+        "type": { "$ref": "#/$defs/nonEmpty" },
+        "dimensions": { "$ref": "#/$defs/point3" },
+        "policy": { "$ref": "#/$defs/nonEmpty" },
+        "position": { "$ref": "#/$defs/point3" },
+        "rotation": { "$ref": "#/$defs/quaternion" },
+        "scale": { "$ref": "#/$defs/point3" }
+      }
+    },
+    "rootMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["familyId", "familySlug", "candidateId", "variantKey", "lodLevel", "pivotPolicy", "units", "metersPerUnit", "upAxis", "forwardAxis", "generatorVersion", "generatorStage", "supportedQualityCeiling", "resolvedDetailProfile"],
+      "properties": {
+        "familyId": { "$ref": "#/$defs/nonEmpty" },
+        "familySlug": { "$ref": "#/$defs/slug" },
+        "candidateId": { "$ref": "#/$defs/nonEmpty" },
+        "variantKey": { "$ref": "#/$defs/variantKey" },
+        "lodLevel": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "pivotPolicy": { "const": "bounds-center" },
+        "units": { "const": "meters" },
+        "metersPerUnit": { "const": 1 },
+        "upAxis": { "const": "+Y" },
+        "forwardAxis": { "const": "+Z" },
+        "generatorVersion": { "$ref": "#/$defs/version" },
+        "generatorStage": { "enum": ["blockout", "procedural-baseline"] },
+        "supportedQualityCeiling": { "enum": ["draft", "prototype-ready"] },
+        "resolvedDetailProfile": { "$ref": "#/$defs/detailProfile" }
+      }
+    },
+    "lodIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pivot", "units", "upAxis", "forwardAxis", "semanticMaterialSlots", "exportedMaterialNames", "meshMaterialBindings", "sockets", "colliders", "rootMetadata"],
+      "properties": {
+        "pivot": { "$ref": "#/$defs/point3" },
+        "units": { "const": "meters" },
+        "upAxis": { "const": "+Y" },
+        "forwardAxis": { "const": "+Z" },
+        "semanticMaterialSlots": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "exportedMaterialNames": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmpty" } },
+        "meshMaterialBindings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/meshMaterialBinding" } },
+        "sockets": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/socketIdentity" } },
+        "colliders": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/colliderIdentity" } },
+        "rootMetadata": { "$ref": "#/$defs/rootMetadata" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "checksum", "mediaType", "width", "height", "deterministicClass", "perceptualTolerance", "currentVisualEvidence", "comparisonStatus"],
+      "properties": {
+        "kind": { "enum": ["thumbnail", "front", "side", "perspective", "wireframe", "lod-comparison", "turntable"] },
+        "path": { "type": "string", "pattern": "^evidence/[a-z0-9]+(?:-[a-z0-9]+)*/(?:thumbnail|front|side|perspective|wireframe|lod-comparison|turntable/frame-[0-9]{2})\\.png$" },
+        "checksum": { "$ref": "#/$defs/sha256" },
+        "mediaType": { "const": "image/png" },
+        "width": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "lodLevel": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "lodLevels": {
+          "type": "array",
+          "prefixItems": [{ "const": 0 }, { "const": 1 }, { "const": 2 }],
+          "minItems": 3,
+          "maxItems": 3,
+          "items": false
+        },
+        "frame": { "type": "integer", "minimum": 0, "maximum": 11 },
+        "deterministicClass": { "const": "tolerance-deterministic" },
+        "perceptualTolerance": { "type": "number", "minimum": 0, "maximum": 0.1 },
+        "currentVisualEvidence": { "$ref": "#/$defs/currentVisualEvidence" },
+        "comparisonStatus": { "enum": ["uncompared-reference", "compared"] },
+        "comparison": { "$ref": "#/$defs/visualComparison" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "lod-comparison" } }, "required": ["kind"] },
+          "then": { "required": ["lodLevels"], "properties": { "lodLevels": { "type": "array" }, "lodLevel": false, "frame": false } },
+          "else": { "required": ["lodLevel"], "properties": { "lodLevel": { "type": "integer" }, "lodLevels": false } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "turntable" } }, "required": ["kind"] },
+          "then": { "required": ["frame"], "properties": { "frame": { "type": "integer" } } },
+          "else": { "properties": { "frame": false } }
+        },
+        {
+          "if": { "properties": { "comparisonStatus": { "const": "compared" } }, "required": ["comparisonStatus"] },
+          "then": { "required": ["comparison"], "properties": { "comparison": { "$ref": "#/$defs/visualComparison" } } },
+          "else": { "properties": { "comparison": false } }
+        }
+      ]
+    },
+    "visualInputFingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "version", "value"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "version": { "const": "1.0.0" },
+        "value": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "environmentFingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "version", "value"],
+      "properties": {
+        "algorithm": { "const": "sha256" },
+        "version": { "const": "1.0.0" },
+        "value": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "visualPixelSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "version", "value", "sourceWidth", "sourceHeight", "channels", "colorSpace", "tolerance"],
+      "properties": {
+        "algorithm": { "const": "normalized-rgba-sha256" },
+        "version": { "$ref": "#/$defs/version" },
+        "value": { "$ref": "#/$defs/sha256" },
+        "sourceWidth": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "sourceHeight": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "channels": { "const": "rgba8" },
+        "colorSpace": { "const": "srgb" },
+        "tolerance": { "type": "number", "minimum": 0, "maximum": 0.1 }
+      }
+    },
+    "currentVisualEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visualInputFingerprint", "environmentFingerprint", "signature"],
+      "properties": {
+        "visualInputFingerprint": { "$ref": "#/$defs/visualInputFingerprint" },
+        "environmentFingerprint": { "$ref": "#/$defs/environmentFingerprint" },
+        "signature": { "$ref": "#/$defs/visualPixelSignature" }
+      }
+    },
+    "visualComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "version", "currentVisualInputFingerprint", "referenceVisualInputFingerprint", "currentSignature", "referenceSignature", "currentCompactSignature", "referenceCompactSignature", "currentEnvironmentFingerprint", "referenceEnvironmentFingerprint", "tolerance", "normalizedDifference", "result"],
+      "properties": {
+        "algorithm": { "const": "normalized-rgba-l1-grid32" },
+        "version": { "const": "1.0.0" },
+        "currentVisualInputFingerprint": { "$ref": "#/$defs/sha256" },
+        "referenceVisualInputFingerprint": { "$ref": "#/$defs/sha256" },
+        "currentSignature": { "$ref": "#/$defs/sha256" },
+        "referenceSignature": { "$ref": "#/$defs/sha256" },
+        "currentCompactSignature": { "$ref": "#/$defs/sha256" },
+        "referenceCompactSignature": { "$ref": "#/$defs/sha256" },
+        "currentEnvironmentFingerprint": { "$ref": "#/$defs/sha256" },
+        "referenceEnvironmentFingerprint": { "$ref": "#/$defs/sha256" },
+        "tolerance": { "type": "number", "minimum": 0, "maximum": 0.1 },
+        "normalizedDifference": { "type": "number", "minimum": 0, "maximum": 0.1 },
+        "result": { "enum": ["identical", "within-tolerance"] }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "variantKey", "lodPolicy", "lods", "evidence", "crossLodValidation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "variantKey": { "$ref": "#/$defs/variantKey" },
+        "lodPolicy": { "$ref": "#/$defs/lodPolicy" },
+        "lods": {
+          "type": "array",
+          "prefixItems": [
+            { "allOf": [{ "$ref": "#/$defs/lod" }, { "type": "object", "properties": { "level": { "type": "integer", "const": 0 }, "path": { "type": "string", "pattern": "/lod0\\.glb$" }, "reductionRatio": { "type": "number", "const": 1 } } }] },
+            { "allOf": [{ "$ref": "#/$defs/lod" }, { "type": "object", "properties": { "level": { "type": "integer", "const": 1 }, "path": { "type": "string", "pattern": "/lod1\\.glb$" }, "reductionRatio": { "type": "number", "exclusiveMaximum": 1 } } }] },
+            { "allOf": [{ "$ref": "#/$defs/lod" }, { "type": "object", "properties": { "level": { "type": "integer", "const": 2 }, "path": { "type": "string", "pattern": "/lod2\\.glb$" }, "reductionRatio": { "type": "number", "exclusiveMaximum": 1 } } }] }
+          ],
+          "minItems": 3,
+          "maxItems": 3,
+          "items": false
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 14,
+          "maxItems": 14,
+          "items": { "$ref": "#/$defs/evidence" },
+          "allOf": [
+            { "contains": { "type": "object", "properties": { "kind": { "const": "thumbnail" } }, "required": ["kind"] }, "minContains": 1, "maxContains": 1 },
+            { "contains": { "type": "object", "properties": { "kind": { "const": "front" } }, "required": ["kind"] }, "minContains": 1, "maxContains": 1 },
+            { "contains": { "type": "object", "properties": { "kind": { "const": "side" } }, "required": ["kind"] }, "minContains": 1, "maxContains": 1 },
+            { "contains": { "type": "object", "properties": { "kind": { "const": "perspective" } }, "required": ["kind"] }, "minContains": 1, "maxContains": 1 },
+            { "contains": { "type": "object", "properties": { "kind": { "const": "wireframe" } }, "required": ["kind"] }, "minContains": 1, "maxContains": 1 },
+            { "contains": { "type": "object", "properties": { "kind": { "const": "lod-comparison" } }, "required": ["kind"] }, "minContains": 1, "maxContains": 1 },
+            { "contains": { "type": "object", "properties": { "kind": { "const": "turntable" } }, "required": ["kind"] }, "minContains": 8, "maxContains": 8 }
+          ]
+        },
+        "crossLodValidation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "findings"],
+          "properties": {
+            "status": { "enum": ["passed", "warning", "blocked"] },
+            "findings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" } }
+          }
+        }
+      }
+    },
+    "variantValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variantKey", "status", "passed", "warnings", "errors"],
+      "properties": {
+        "variantKey": { "$ref": "#/$defs/variantKey" },
+        "status": { "enum": ["passed", "warning", "blocked"] },
+        "passed": { "type": "integer", "minimum": 0 },
+        "warnings": { "type": "integer", "minimum": 0 },
+        "errors": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "cameraDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "target"],
+      "properties": {
+        "position": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 3, "maxItems": 3, "items": false },
+        "target": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 3, "maxItems": 3, "items": false }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 64, "maximum": 4096 }
+      }
+    },
+    "renderProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "profileId", "profileVersion", "presentationVersion", "projection", "cameras", "framing", "background", "lights", "toneMapping", "exposure", "outputColorSpace", "shadowPolicy", "dimensions", "pixelRatio", "wireframeBehavior", "turntable", "lodComparison", "perceptualTolerance"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "profileId": { "$ref": "#/$defs/nonEmpty" },
+        "profileVersion": { "$ref": "#/$defs/version" },
+        "presentationVersion": { "$ref": "#/$defs/version" },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "fieldOfView", "near", "far"],
+          "properties": {
+            "type": { "const": "perspective" },
+            "fieldOfView": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 180 },
+            "near": { "type": "number", "exclusiveMinimum": 0 },
+            "far": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "cameras": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["thumbnail", "front", "side", "perspective", "wireframe"],
+          "properties": {
+            "thumbnail": { "$ref": "#/$defs/cameraDefinition" },
+            "front": { "$ref": "#/$defs/cameraDefinition" },
+            "side": { "$ref": "#/$defs/cameraDefinition" },
+            "perspective": { "$ref": "#/$defs/cameraDefinition" },
+            "wireframe": { "$ref": "#/$defs/cameraDefinition" }
+          }
+        },
+        "framing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["paddingMultiplier", "archetypeOrientation"],
+          "properties": {
+            "paddingMultiplier": { "type": "number", "exclusiveMinimum": 0 },
+            "archetypeOrientation": { "$ref": "#/$defs/point3" }
+          }
+        },
+        "background": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+        "lights": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "color", "intensity"],
+            "properties": {
+              "type": { "enum": ["hemisphere", "directional"] },
+              "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+              "groundColor": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+              "intensity": { "type": "number", "minimum": 0 },
+              "position": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 3, "maxItems": 3, "items": false }
+            }
+          }
+        },
+        "toneMapping": { "const": "aces-filmic" },
+        "exposure": { "type": "number", "exclusiveMinimum": 0 },
+        "outputColorSpace": { "const": "srgb" },
+        "shadowPolicy": { "const": "disabled" },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["standard", "thumbnail", "lodComparison"],
+          "properties": {
+            "standard": { "$ref": "#/$defs/dimensions" },
+            "thumbnail": { "$ref": "#/$defs/dimensions" },
+            "lodComparison": { "$ref": "#/$defs/dimensions" }
+          }
+        },
+        "pixelRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+        "wireframeBehavior": { "const": "material-wireframe" },
+        "turntable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["frameCount", "anglesRadians"],
+          "properties": {
+            "frameCount": { "const": 8 },
+            "anglesRadians": { "type": "array", "minItems": 8, "maxItems": 8, "items": { "type": "number" } }
+          }
+        },
+        "lodComparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout", "spacingRule", "paddingMultiplier"],
+          "properties": {
+            "layout": { "const": "horizontal" },
+            "spacingRule": { "const": "adjacent-bounds-plus-padding" },
+            "paddingMultiplier": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "perceptualTolerance": { "type": "number", "minimum": 0, "maximum": 0.1 }
+      }
+    },
+    "renderEnvironment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "providerVersion", "renderer", "rendererVersion", "runtime", "platform", "gpuVendor", "gpuRenderer", "webglVersion", "colorSpace", "pixelRatio", "width", "height", "renderProfileId", "renderProfileVersion", "presentationVersion", "deterministicClass", "perceptualTolerance"],
+      "properties": {
+        "provider": { "$ref": "#/$defs/nonEmpty" },
+        "providerVersion": { "$ref": "#/$defs/version" },
+        "renderer": { "$ref": "#/$defs/nonEmpty" },
+        "rendererVersion": { "$ref": "#/$defs/nonEmpty" },
+        "runtime": { "$ref": "#/$defs/nonEmpty" },
+        "platform": { "$ref": "#/$defs/nonEmpty" },
+        "gpuVendor": { "$ref": "#/$defs/nonEmpty" },
+        "gpuRenderer": { "$ref": "#/$defs/nonEmpty" },
+        "webglVersion": { "$ref": "#/$defs/nonEmpty" },
+        "colorSpace": { "const": "srgb" },
+        "pixelRatio": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+        "width": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 64, "maximum": 4096 },
+        "renderProfileId": { "$ref": "#/$defs/nonEmpty" },
+        "renderProfileVersion": { "$ref": "#/$defs/version" },
+        "presentationVersion": { "$ref": "#/$defs/version" },
+        "deterministicClass": { "const": "tolerance-deterministic" },
+        "perceptualTolerance": { "type": "number", "minimum": 0, "maximum": 0.1 }
+      }
+    }
+  }
+}

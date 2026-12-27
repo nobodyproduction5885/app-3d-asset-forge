@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.local/app-3d-asset-forge/schemas/asset-family-spec-v1.schema.json",
+  "title": "AssetFamilySpec v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "family", "styleProfile", "generation", "targets", "validationProfile", "projectBindings", "createdAt", "updatedAt"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["familyId", "familySlug", "displayName", "summary", "classification", "familyDna", "variantAxes"],
+      "properties": {
+        "familyId": { "type": "string", "minLength": 3 },
+        "familySlug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "displayName": { "type": "string", "minLength": 3 },
+        "summary": { "type": "string", "minLength": 3 },
+        "classification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "form", "archetype", "capabilities"],
+          "properties": {
+            "kind": { "enum": ["static-prop", "skeletal-asset", "wearable", "modular-structure", "vehicle", "effect", "derived-media"] },
+            "form": { "enum": ["handheld", "placeable", "modular-kit", "humanoid", "creature", "watercraft", "mounted-weapon", "inventory-prop", "architectural-set", "effect-system"] },
+            "archetype": { "type": "string", "minLength": 1 },
+            "capabilities": { "$ref": "#/$defs/stringList" }
+          }
+        },
+        "familyDna": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["parts", "requiredSockets", "materialSlots", "silhouetteRules", "lockedProperties", "mutationBudget"],
+          "properties": {
+            "parts": { "$ref": "#/$defs/nonEmptyStringList" },
+            "requiredSockets": { "$ref": "#/$defs/stringList" },
+            "materialSlots": { "$ref": "#/$defs/nonEmptyStringList" },
+            "silhouetteRules": { "$ref": "#/$defs/nonEmptyStringList" },
+            "lockedProperties": { "$ref": "#/$defs/nonEmptyStringList" },
+            "mutationBudget": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "variantAxes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "values", "selectedValues", "required"],
+            "properties": {
+              "key": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+              "label": { "type": "string" },
+            "values": { "$ref": "#/$defs/nonEmptyStringList" },
+            "selectedValues": { "$ref": "#/$defs/stringList" },
+            "required": { "type": "boolean" }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "required": { "const": true } }, "required": ["required"] },
+                "then": { "properties": { "selectedValues": { "type": "array", "minItems": 1 } } }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "styleProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "realism", "ornamentation", "wear", "asymmetry", "groundedConstruction", "notes"],
+      "properties": {
+        "name": { "type": "string" },
+        "realism": { "$ref": "#/$defs/unitValue" },
+        "ornamentation": { "$ref": "#/$defs/unitValue" },
+        "wear": { "$ref": "#/$defs/unitValue" },
+        "asymmetry": { "$ref": "#/$defs/unitValue" },
+        "groundedConstruction": { "$ref": "#/$defs/unitValue" },
+        "notes": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["directionCandidateCount", "representativeVariants", "seedPolicy", "baseSeed"],
+      "properties": {
+        "directionCandidateCount": { "type": "integer", "minimum": 2, "maximum": 8 },
+        "representativeVariants": { "$ref": "#/$defs/variantKeyList" },
+        "seedPolicy": { "const": "fixed-per-candidate" },
+        "baseSeed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "contains": {
+        "type": "object",
+        "properties": { "enabled": { "const": true } },
+        "required": ["enabled"]
+      },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile", "quality", "enabled"],
+        "properties": {
+          "profile": { "type": "string" },
+          "quality": { "enum": ["concept-direction", "draft", "prototype-ready", "game-ready", "project-ready", "production-candidate", "hero-candidate"] },
+          "enabled": { "type": "boolean" }
+        }
+      }
+    },
+    "validationProfile": { "type": "string", "minLength": 1 },
+    "projectBindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["projectId", "externalAssetIds"],
+        "properties": {
+          "projectId": { "type": "string" },
+          "externalAssetIds": { "$ref": "#/$defs/stringList" },
+          "displayName": { "type": "string" },
+          "gameplayRole": { "type": "string" },
+          "gameplayTier": { "type": "string" },
+          "rarity": { "type": "string" },
+          "faction": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "stringList": { "type": "array", "items": { "type": "string", "minLength": 1, "pattern": "\\S" }, "uniqueItems": true },
+    "nonEmptyStringList": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "pattern": "\\S" }, "uniqueItems": true },
+    "variantKeyList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$" },
+      "uniqueItems": true
+    },
+    "unitValue": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

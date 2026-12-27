@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-source-inventory-v2.schema.json",
+  "title": "Asset Forge native source inventory v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "canonicalization",
+    "sourceRootHash",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "canonicalization": {
+      "const": "asset-forge-canonical-json-v1"
+    },
+    "sourceRootHash": {
+      "$ref": "native-workspace-common-v2.schema.json#/$defs/sha256"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 10000,
+      "items": {
+        "$ref": "native-workspace-common-v2.schema.json#/$defs/contentObject"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-cache-key-v1.schema.json",
+  "title": "Asset Forge content-addressed cache key v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "contract", "scope", "sourceRevisionId", "sourceRootHash", "familyId",
+    "candidateId", "candidateSeed", "candidateParametersHash", "selectionsHash", "target", "quality",
+    "versions", "renderEnvironmentFingerprint"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "contract": { "const": "asset-forge-cache-key" },
+    "scope": { "enum": ["geometry-material", "visual-evidence", "target-adapter", "package-assembly"] },
+    "sourceRevisionId": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+    "sourceRootHash": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+    "familyId": { "$ref": "native-workspace-common-v1.schema.json#/$defs/nonEmpty" },
+    "candidateId": { "$ref": "native-workspace-common-v1.schema.json#/$defs/nonEmpty" },
+    "candidateSeed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "candidateParametersHash": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+    "selectionsHash": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+    "target": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "quality": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "versions": { "$ref": "native-workspace-common-v1.schema.json#/$defs/versionSet" },
+    "renderEnvironmentFingerprint": {
+      "anyOf": [
+        { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "scope": { "enum": ["visual-evidence", "package-assembly"] } }, "required": ["scope"] },
+      "then": { "properties": { "renderEnvironmentFingerprint": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" } } }
+    },
+    {
+      "if": { "properties": { "scope": { "enum": ["geometry-material", "target-adapter"] } }, "required": ["scope"] },
+      "then": { "properties": { "renderEnvironmentFingerprint": { "type": "null" } } }
+    }
+  ]
+}

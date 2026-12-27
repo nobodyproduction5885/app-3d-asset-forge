@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/collection-manifest-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "format",
+    "collectionId",
+    "deliveryId",
+    "source",
+    "members",
+    "preview",
+    "guidancePath",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "format": {
+      "const": "asset-forge-collection"
+    },
+    "collectionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "deliveryId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "revisionPath",
+        "revisionId",
+        "sourceRootHash"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revisionPath": {
+          "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+        },
+        "revisionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sourceRootHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "memberId",
+          "familyId",
+          "candidateId",
+          "selections",
+          "targetProfile",
+          "quality",
+          "packagePath",
+          "packageSha256",
+          "manifestSha256",
+          "metadataPath",
+          "familySourcePath",
+          "build"
+        ],
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "familyId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "candidateId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "selections": {
+            "$ref": "collection-source-v1.schema.json#/properties/members/items/properties/selections"
+          },
+          "targetProfile": {
+            "$ref": "collection-source-v1.schema.json#/properties/members/items/properties/targetProfile"
+          },
+          "quality": {
+            "const": "game-ready"
+          },
+          "packagePath": {
+            "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+          },
+          "packageSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "manifestSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "metadataPath": {
+            "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+          },
+          "familySourcePath": {
+            "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+          },
+          "build": {
+            "$ref": "native-build-binding-v1.schema.json"
+          }
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "scope",
+        "units"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+        },
+        "scope": {
+          "enum": [
+            "final-glb-coordinated-scene",
+            "test-only"
+          ]
+        },
+        "units": {
+          "const": "meters"
+        }
+      }
+    },
+    "guidancePath": {
+      "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "byteLength"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "byteLength": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 536870912
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "asset-forge-collection-consumer",
+  "engine": "unity-6000.5-hdrp",
+  "adapterVersion": "1.1.0",
+  "generatedRoot": "Assets/AssetForge/Generated",
+  "bindingsRoot": "Assets/AssetForge/Bindings"
+}

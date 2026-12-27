@@ -1,0 +1,197 @@
+{
+  "format": "reconstruction-asset-exchange",
+  "schemaVersion": "0.1.0-draft",
+  "purpose": "planning-and-provenance-only",
+  "id": "synthetic-box-exchange",
+  "createdAt": "2026-10-04T00:00:00Z",
+  "sources": [
+    {
+      "id": "source-box",
+      "revision": 1,
+      "ownerSystem": "reconstruction-workspace",
+      "title": "Synthetic box description",
+      "sourceKind": "synthetic-fixture",
+      "citation": "Self-created contract fixture; no historical citation or assertion.",
+      "editionOrVersion": "fixture-v1",
+      "locator": "examples/source.txt, line 1",
+      "rights": {
+        "status": "self-created",
+        "note": "Synthetic text created solely to exercise this proposed contract."
+      },
+      "capturedArtifact": {
+        "sha256": "46ebb9dc85ecc512a48579308118cad152779ffc54212d2fb7be363b6124452e",
+        "byteLength": 113,
+        "mediaType": "text/plain",
+        "locator": "examples/source.txt"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-length",
+      "revision": 1,
+      "ownerSystem": "reconstruction-workspace",
+      "subjectId": "box",
+      "featurePath": "dimensions.length",
+      "statement": "The synthetic specification assigns a length of two metres.",
+      "basis": "synthetic",
+      "sourceLinks": [
+        {
+          "source": {
+            "kind": "source",
+            "id": "source-box",
+            "revision": 1
+          },
+          "relation": "supports",
+          "locator": "line 1",
+          "explanation": "Explicit fixture length, not a historical measurement."
+        }
+      ],
+      "confidence": {
+        "assessment": "unassessed",
+        "rationale": "Historical confidence is not applicable to an invented test object."
+      },
+      "limitations": [
+        "Not an archaeological or biblical reconstruction."
+      ]
+    }
+  ],
+  "reconstructions": [
+    {
+      "id": "reconstruction-box",
+      "revision": 1,
+      "ownerSystem": "reconstruction-workspace",
+      "subject": {
+        "id": "box",
+        "title": "Synthetic box",
+        "category": "object",
+        "place": "Not applicable: synthetic fixture",
+        "period": {
+          "label": "Not applicable: synthetic fixture",
+          "calendar": "not-resolved",
+          "earliestYear": null,
+          "latestYear": null
+        }
+      },
+      "hypothesis": {
+        "id": "box-fixture-a",
+        "label": "Fixture interpretation A",
+        "rationale": "Exercise the contract only."
+      },
+      "unitPolicies": [
+        {
+          "id": "metre",
+          "label": "metre",
+          "metresPerUnit": 1,
+          "basis": "standard-unit",
+          "claimRefs": [],
+          "rationale": "SI metre; no historical-unit conversion is asserted."
+        }
+      ],
+      "features": [
+        {
+          "id": "length",
+          "featurePath": "dimensions.length",
+          "requirement": "required",
+          "value": {
+            "kind": "length",
+            "minimum": 2,
+            "maximum": 2,
+            "unitPolicyId": "metre"
+          },
+          "claimRefs": [
+            {
+              "kind": "claim",
+              "id": "claim-length",
+              "revision": 1
+            }
+          ],
+          "decisionBasis": "synthetic",
+          "rationale": "Length belongs to the reconstruction, not a camera or LOD."
+        }
+      ],
+      "unresolvedQuestions": [],
+      "editorialStatus": "draft"
+    }
+  ],
+  "assetBindings": [
+    {
+      "id": "binding-box",
+      "revision": 1,
+      "ownerSystem": "asset-production",
+      "reconstruction": {
+        "kind": "reconstruction",
+        "id": "reconstruction-box",
+        "revision": 1
+      },
+      "nativeSource": {
+        "producerSystem": "synthetic-fixture",
+        "contract": "synthetic-box-recipe/v1",
+        "nativeId": "box-recipe",
+        "artifact": {
+          "sha256": "a51676d7802fadf818c58b4afd3002ba01809b2d3910b3c5975f0a85b8c320bd",
+          "byteLength": 135,
+          "mediaType": "application/json",
+          "locator": "examples/recipe.json"
+        }
+      },
+      "featureMappings": [
+        {
+          "featureId": "length",
+          "nativeParameterPath": "/lengthMetres"
+        }
+      ],
+      "mappingStatus": "proposed"
+    }
+  ],
+  "representations": [
+    {
+      "id": "representation-source",
+      "revision": 1,
+      "ownerSystem": "asset-production",
+      "assetBinding": {
+        "kind": "asset-binding",
+        "id": "binding-box",
+        "revision": 1
+      },
+      "role": "authoring-source",
+      "intendedUses": [
+        "still",
+        "educational"
+      ],
+      "derivedFrom": [],
+      "artifact": {
+        "sha256": "a51676d7802fadf818c58b4afd3002ba01809b2d3910b3c5975f0a85b8c320bd",
+        "byteLength": 135,
+        "mediaType": "application/json",
+        "locator": "examples/recipe.json"
+      },
+      "recipe": {
+        "method": "manual",
+        "tool": "synthetic-fixture-author",
+        "toolVersion": "1",
+        "settingsArtifact": null
+      },
+      "lodLevel": null,
+      "technicalStatus": "unverified"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "review-box",
+      "revision": 1,
+      "ownerSystem": "editorial-review",
+      "target": {
+        "kind": "reconstruction",
+        "id": "reconstruction-box",
+        "revision": 1
+      },
+      "scope": "historical-editorial",
+      "disposition": "pending",
+      "reviewer": "unassigned",
+      "recordedAt": "2026-10-04T00:00:00Z",
+      "rationale": "No historical review is represented by this synthetic example.",
+      "targetSnapshot": null
+    }
+  ]
+}

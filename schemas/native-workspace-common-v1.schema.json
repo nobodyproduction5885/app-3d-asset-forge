@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-workspace-common-v1.schema.json",
+  "title": "Asset Forge native workspace common definitions v1",
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "nonEmpty": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "portablePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$"
+    },
+    "isoTimestamp": { "type": "string", "format": "date-time" },
+    "versionSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workspaceFormat", "canonicalJson", "compiler", "generator", "generatorCapability",
+        "lodPolicy", "detailPolicy", "materialRecipe", "textureRecipe", "presentation",
+        "renderProfile", "familyBoard", "evidenceSignature", "manifest", "package", "unrealAdapter", "cacheKeyContract"
+      ],
+      "properties": {
+        "workspaceFormat": { "const": "1.0.0" },
+        "canonicalJson": { "const": "asset-forge-canonical-json-v1" },
+        "compiler": { "$ref": "#/$defs/nonEmpty" },
+        "generator": { "$ref": "#/$defs/nonEmpty" },
+        "generatorCapability": { "$ref": "#/$defs/nonEmpty" },
+        "lodPolicy": { "$ref": "#/$defs/nonEmpty" },
+        "detailPolicy": { "$ref": "#/$defs/nonEmpty" },
+        "materialRecipe": { "$ref": "#/$defs/nonEmpty" },
+        "textureRecipe": { "$ref": "#/$defs/nonEmpty" },
+        "presentation": { "$ref": "#/$defs/nonEmpty" },
+        "renderProfile": { "$ref": "#/$defs/nonEmpty" },
+        "familyBoard": { "$ref": "#/$defs/nonEmpty" },
+        "evidenceSignature": { "$ref": "#/$defs/nonEmpty" },
+        "manifest": { "$ref": "#/$defs/nonEmpty" },
+        "package": { "$ref": "#/$defs/nonEmpty" },
+        "unrealAdapter": { "$ref": "#/$defs/nonEmpty" },
+        "cacheKeyContract": { "const": "1.0.0" }
+      }
+    },
+    "contentObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourcePath", "kind", "sha256", "byteLength", "objectPath"],
+      "properties": {
+        "sourcePath": { "$ref": "#/$defs/portablePath" },
+        "kind": { "enum": ["family", "catalog", "preferences", "project-settings", "feedback"] },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "byteLength": { "type": "integer", "minimum": 2, "maximum": 67108864 },
+        "objectPath": {
+          "type": "string",
+          "pattern": "^revisions/objects/sha256/[0-9a-f]{2}/[0-9a-f]{64}\\.json$"
+        }
+      }
+    },
+    "structuredError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "recoverable", "path"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+        "message": { "$ref": "#/$defs/nonEmpty" },
+        "recoverable": { "type": "boolean" },
+        "path": { "type": ["string", "null"], "maxLength": 1024 }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/catalog-capability-state-v2.schema.json",
+  "title": "CatalogCapabilityState v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "canonicalHash", "snapshotId", "facetId", "state", "compatibleTemplateIds", "templateEvidence", "reason", "technicalValidity", "humanApproval", "engineAcceptance", "projectAcceptance"],
+  "properties": {
+    "templateEvidence": { "type": "array", "uniqueItems": true, "maxItems": 32, "items": { "type": "object", "additionalProperties": false, "required": ["templateId", "canonicalJson", "canonicalHash"], "properties": { "templateId": { "type": "string", "minLength": 1 }, "canonicalJson": { "type": "string", "minLength": 1 }, "canonicalHash": { "$ref": "#/$defs/sha256" } } } },
+    "schemaVersion": { "const": "2.0" },
+    "id": { "$ref": "#/$defs/sha256" },
+    "canonicalHash": { "$ref": "#/$defs/sha256" },
+    "snapshotId": { "$ref": "#/$defs/sha256" },
+    "facetId": { "$ref": "#/$defs/sha256" },
+    "state": { "enum": ["supported", "planning-only", "requires-template-selection", "unsupported", "external-pipeline", "not-applicable"] },
+    "compatibleTemplateIds": { "type": "array", "uniqueItems": true, "maxItems": 32, "items": { "type": "string", "minLength": 1, "maxLength": 128 } },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "technicalValidity": { "enum": ["unverified", "passed", "failed"] },
+    "humanApproval": { "enum": ["pending", "approved", "rejected"] },
+    "engineAcceptance": { "enum": ["pending", "accepted", "rejected"] },
+    "projectAcceptance": { "enum": ["pending", "accepted", "rejected"] }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/catalog-mapping-ledger-v2.schema.json",
+  "title": "Catalog Mapping Ledger v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "snapshotId", "decisions", "ledgerHash"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "id": { "$ref": "#/$defs/sha256" },
+    "snapshotId": { "$ref": "#/$defs/sha256" },
+    "decisions": { "type": "array", "maxItems": 100000, "items": { "$ref": "https://nobodyworld.example/schemas/catalog-mapping-decision-v2.schema.json" } },
+    "ledgerHash": { "$ref": "#/$defs/sha256" }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

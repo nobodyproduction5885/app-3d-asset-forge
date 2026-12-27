@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/native-transaction-journal-v1.schema.json",
+  "title": "Asset Forge atomic transaction journal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "transactionId", "operation", "phase", "createdAt", "workspaceId", "operations"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "transactionId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "operation": { "enum": ["create", "working-copy-save", "checkpoint", "restore", "switch-line", "fork", "build-record", "cache-write", "cache-repair"] },
+    "phase": { "enum": ["validated", "journal-created", "staging", "staged", "promoting", "index-promoted", "verified", "committed"] },
+    "createdAt": { "$ref": "native-workspace-common-v1.schema.json#/$defs/isoTimestamp" },
+    "workspaceId": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+    "operations": {
+      "type": "array", "minItems": 1, "maxItems": 20000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["sequence", "path", "priorSha256", "intendedSha256", "stagedPath", "backupPath", "promoted"],
+        "properties": {
+          "sequence": { "type": "integer", "minimum": 0 },
+          "path": { "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath" },
+          "priorSha256": { "anyOf": [{ "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" }, { "type": "null" }] },
+          "intendedSha256": { "$ref": "native-workspace-common-v1.schema.json#/$defs/sha256" },
+          "stagedPath": { "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath" },
+          "backupPath": { "$ref": "native-workspace-common-v1.schema.json#/$defs/portablePath" },
+          "promoted": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nobodyworld.example/schemas/catalog-demand-facet-v1.schema.json",
+  "title": "CatalogDemandFacet v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "snapshotId", "recordId", "kind", "sourceColumn", "sourceValue", "normalizedFacetHash", "flags"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "$ref": "#/$defs/sha256" },
+    "snapshotId": { "$ref": "#/$defs/sha256" },
+    "recordId": { "$ref": "#/$defs/sha256" },
+    "kind": { "enum": ["generate-3d", "derive-2d", "generate-animation", "generate-vfx", "project-integration", "project-data", "external-audio", "terrain-world"] },
+    "sourceColumn": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "sourceValue": { "type": "string", "maxLength": 16384 },
+    "normalizedFacetHash": { "$ref": "#/$defs/sha256" },
+    "flags": { "type": "array", "uniqueItems": true, "maxItems": 32, "items": { "type": "string", "minLength": 1, "maxLength": 128 } }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}
