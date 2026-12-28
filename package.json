@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && npm run build:web && npm run build:cli",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . --max-warnings=0",
@@ -55,10 +55,13 @@
     "globals": "17.11.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.68.0",
-    "vite": "8.2.2",
-    "vitest": "4.1.11"
+    "vite": "8.3.7",
+    "vitest": "4.1.12"
   },
   "bin": {
     "asset-forge": "./dist-cli/asset-forge.mjs"
+  },
+  "overrides": {
+    "minimatch@10": "11.0.28"
   }
 }

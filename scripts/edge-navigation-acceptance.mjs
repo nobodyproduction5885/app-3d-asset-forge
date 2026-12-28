@@ -99,7 +99,9 @@ async function main() {
   assert(expectedHead && /^[a-f0-9]{40}$/.test(expectedHead), 'An exact expected Git head is required.');
   assert(expectedBranch, 'An expected Git branch is required.');
   await stat(edgePath);
-  assert.equal(git(['remote', 'get-url', 'origin']).replace(/\.git$/, '').endsWith('Nobodyworld/app-3d-asset-forge'), true);
+  const origin = git(['remote', 'get-url', 'origin']);
+  assert.match(origin, /^(?:https:\/\/github\.com\/|git@github\.com:)nobodyproduction5885\/app-3d-asset-forge(?:\.git)?$/i,
+    'Expected the public Asset Forge repository as origin.');
   assert.equal(git(['rev-parse', 'HEAD']), expectedHead);
   assert.equal(git(['branch', '--show-current']), expectedBranch);
   await assertPortFree(3140);
