@@ -27,7 +27,7 @@ npm ci --ignore-scripts
 npm run build
 ```
 
-The native crate requires Rust 1.89 or newer. Web checks do not certify Unity or Unreal imports.
+Use Rust 1.99 for the locked desktop dependencies. Some require a newer toolchain than the crate’s own language minimum. Web checks do not certify Unity or Unreal imports.
 
 These checks cover selected components. See [validation boundaries](docs/STATUS.md) before using the results to assess a release.
 
